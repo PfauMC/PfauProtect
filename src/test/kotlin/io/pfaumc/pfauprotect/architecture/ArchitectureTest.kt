@@ -182,18 +182,66 @@ private object SourceScan {
     private val suppress = Regex("""@(?:\w+:)?Suppress\(([^)]*)""")
     private val spaces = Regex("""\s+""")
 
-    /** `@Suppress` needs a comment on the same or previous line saying why. */
-    fun suppressWithoutReason(file: Path, rel: String): List<String> {
-        val lines = Files.readAllLines(file)
-        return lines.indices.mapNotNull { i ->
-            // Comment text (a KDoc mentioning the annotation) is not an annotation.
-            if (isComment(lines[i])) return@mapNotNull null
-            val match = suppress.find(lines[i]) ?: return@mapNotNull null
-            val documented = "//" in lines[i] || "/*" in lines[i] || isComment(lines.getOrNull(i - 1))
-            if (documented) null else "$rel:${match.groupValues[1].replace(spaces, " ").trim()}"
+    /** A line with string contents and comments blanked (indexes stay aligned), and whether it carried a comment. */
+    private class Masked(val code: String, val hasComment: Boolean, val inBlock: Boolean)
+
+    private fun mask(line: String, startInBlock: Boolean): Masked {
+        val code = StringBuilder()
+        var inBlock = startInBlock
+        var hasComment = startInBlock
+        var i = 0
+        while (i < line.length) {
+            val step =
+                when {
+                    inBlock -> {
+                        inBlock = !line.startsWith("*/", i)
+                        if (inBlock) 1 else 2
+                    }
+                    line.startsWith("//", i) -> {
+                        hasComment = true
+                        line.length - i
+                    }
+                    line.startsWith("/*", i) -> {
+                        hasComment = true
+                        inBlock = true
+                        2
+                    }
+                    line[i] == '"' -> stringLength(line, i)
+                    else -> 0
+                }
+            if (step == 0) {
+                code.append(line[i++])
+            } else {
+                // Keep the quotes of a string so the annotation's argument list still has its shape.
+                val keep = line[i] == '"'
+                for (k in 0 until step) code.append(if (keep && (k == 0 || k == step - 1)) '"' else ' ')
+                i += step
+            }
         }
+        return Masked(code.toString(), hasComment, inBlock)
     }
 
-    private fun isComment(line: String?) =
-        line != null && line.trim().let { it.startsWith("//") || it.startsWith("*") || it.endsWith("*/") }
+    /** Length of the string literal starting at [start], up to and including its closing quote. */
+    private fun stringLength(line: String, start: Int): Int {
+        var i = start + 1
+        while (i < line.length && line[i] != '"') i += if (line[i] == '\\') 2 else 1
+        return minOf(i + 1, line.length) - start
+    }
+
+    /** `@Suppress` needs a comment on the same or previous line saying why. */
+    fun suppressWithoutReason(file: Path, rel: String): List<String> {
+        var inBlock = false
+        var previousIsComment = false
+        val found = mutableListOf<String>()
+        for (line in Files.readAllLines(file)) {
+            val masked = mask(line, inBlock)
+            inBlock = masked.inBlock
+            val match = suppress.find(masked.code)
+            if (match != null && !masked.hasComment && !previousIsComment) {
+                found += "$rel:${line.substring(match.groups[1]!!.range).replace(spaces, " ").trim()}"
+            }
+            previousIsComment = masked.hasComment && masked.code.isBlank()
+        }
+        return found
+    }
 }
