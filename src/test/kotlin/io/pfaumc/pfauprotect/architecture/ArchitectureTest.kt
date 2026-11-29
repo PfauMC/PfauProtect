@@ -179,16 +179,17 @@ private fun leaksState(access: JavaAccess<*>, classes: JavaClasses): Boolean {
 }
 
 private object SourceScan {
-    private val suppress = Regex("""@(?:file:)?Suppress\(([^)]*)""")
+    private val suppress = Regex("""@(?:\w+:)?Suppress\(([^)]*)""")
     private val spaces = Regex("""\s+""")
 
     /** `@Suppress` needs a comment on the same or previous line saying why. */
     fun suppressWithoutReason(file: Path, rel: String): List<String> {
         val lines = Files.readAllLines(file)
         return lines.indices.mapNotNull { i ->
+            // Comment text (a KDoc mentioning the annotation) is not an annotation.
+            if (isComment(lines[i])) return@mapNotNull null
             val match = suppress.find(lines[i]) ?: return@mapNotNull null
-            val tail = lines[i].substring(match.range.first)
-            val documented = "//" in tail || "/*" in tail || isComment(lines.getOrNull(i - 1))
+            val documented = "//" in lines[i] || "/*" in lines[i] || isComment(lines.getOrNull(i - 1))
             if (documented) null else "$rel:${match.groupValues[1].replace(spaces, " ").trim()}"
         }
     }
