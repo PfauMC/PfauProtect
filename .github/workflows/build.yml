@@ -31,10 +31,15 @@ jobs:
           git -c "http.https://github.com/.extraheader=$auth" fetch --no-tags --depth=1 origin "$BASE_REF"
           # Entries per file: <ID>/<error> lines in XML baselines, non-empty lines elsewhere.
           # Counted, not diffed: ktlint/ArchUnit entries carry line numbers that shift on unrelated edits.
-          entries() { case "$1" in *.xml) grep -cE '<ID>|<error ' ;; *) grep -c . ;; esac; }
+          entries() { case "$1" in *.xml) grep -oE '<ID>|<error ' | wc -l ;; *) grep -c . ;; esac; }
           status=0
           for f in $(git ls-files -- 'config/detekt/baseline/*.xml' config/ktlint/baseline.xml 'config/archunit/allow/*.txt' 'config/archunit/store/*'); do
-            old=$(git show "origin/$BASE_REF:$f" 2>/dev/null | entries "$f" || true)
+            if ! git cat-file -e "origin/$BASE_REF:$f" 2>/dev/null; then
+              echo "::error file=$f::new lint baseline file; baselines may not be added"
+              status=1
+              continue
+            fi
+            old=$(git show "origin/$BASE_REF:$f" | entries "$f" || true)
             new=$(entries "$f" < "$f" || true)
             if [ "${new:-0}" -gt "${old:-0}" ]; then
               echo "::error file=$f::lint baseline grew ${old:-0} -> ${new}; fix the new findings instead of baselining them"
