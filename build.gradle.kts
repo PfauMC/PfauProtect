@@ -5,6 +5,8 @@ plugins {
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.21"
     id("de.eldoria.plugin-yml.bukkit") version "0.9.0"
     id("xyz.jpenilla.run-paper") version "3.1.0"
+    id("dev.detekt") version "2.0.0-alpha.5"
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.2"
 }
 
 group = "io.pfaumc.pfauprotect"
@@ -21,6 +23,25 @@ val prometheusVersion = "1.9.0"
 
 kotlin {
     jvmToolchain(25)
+}
+
+// Baselines freeze pre-existing findings; new code must be clean and baselines only shrink (see "Lint policy" in
+// CLAUDE.md). CI runs the type-resolved detektMain/detektTest: ForbiddenMethodCall needs types.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(layout.projectDirectory.file("config/detekt/detekt.yml"))
+}
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    baseline.set(layout.projectDirectory.file("config/detekt/baseline/${if (name.contains("Test")) "test" else "main"}.xml"))
+}
+tasks.withType<dev.detekt.gradle.DetektCreateBaselineTask>().configureEach {
+    baseline.set(layout.projectDirectory.file("config/detekt/baseline/${if (name.contains("Test")) "test" else "main"}.xml"))
+}
+// Plain `detekt` covers main and test with one baseline and no type resolution; `check` uses the split tasks.
+tasks.detekt { enabled = false }
+tasks.check { dependsOn("detektMain", "detektTest") }
+ktlint {
+    baseline.set(layout.projectDirectory.file("config/ktlint/baseline.xml"))
 }
 
 repositories {
@@ -71,6 +92,7 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("com.tngtech.archunit:archunit:1.5.1")
 
     canvasServer("io.canvasmc:canvas-server:$canvasBuild@jar")
 }
@@ -130,6 +152,16 @@ tasks.test {
     // One fork ran the suite in ~5 min on a loaded dev machine, four in ~2. Each fork pays the ~20 s
     // registry bootstrap once, so more than four buys little.
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    // ArchitectureTest reads the compiled classes and sources; -Parch.update rewrites its frozen stores (initial
+    // freeze or dropping fixed entries only, see "Lint policy" in CLAUDE.md).
+    // The path goes in as an unannotated JVM argument, so it stays out of the cache key; what the test reads
+    // is declared as inputs instead.
+    val archRoot = layout.projectDirectory.asFile.absolutePath
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Darch.root=$archRoot") })
+    inputs.dir("config/archunit").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/kotlin").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/test/kotlin").withPathSensitivity(PathSensitivity.RELATIVE)
+    providers.gradleProperty("arch.update").orNull?.let { systemProperty("arch.update", it) }
     systemProperty("pfauprotect.sources", layout.projectDirectory.dir("src/main/kotlin").asFile.absolutePath)
 }
 

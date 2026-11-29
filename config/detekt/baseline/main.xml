@@ -1,0 +1,1136 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BlockCapture.kt:block is GameMasterBlock &amp;&amp; !player.canUseGameMasterBlocks() &amp;&amp; !(block is CommandBlock &amp;&amp; player.isCreative &amp;&amp; player.bukkitEntity.hasPermission("minecraft.commandblock"))</ID>
+    <ID>ComplexCondition:BlockCapture.kt:seen.size &gt;= POUR_WALK || near in seen || !owned(near) || near.blockData.material != kind</ID>
+    <ID>ComplexCondition:BlockDestruction.kt:PistonCycles$move != null &amp;&amp; run != null &amp;&amp; pauses.get() == 0 &amp;&amp; run.repeats(move)</ID>
+    <ID>ComplexCondition:CoreProtectImport.kt:CoreProtectImport$open != null &amp;&amp; open.user == row.user &amp;&amp; open.time == row.time &amp;&amp; open.wid == row.wid</ID>
+    <ID>ComplexCondition:EntityCapture.kt:EntityCapture$entity !is Hanging &amp;&amp; entity !is Minecart &amp;&amp; entity !is Boat &amp;&amp; entity !is EnderCrystal</ID>
+    <ID>ComplexCondition:EntityCapture.kt:EntityCapture$striker == LIGHTNING || striker == owner || (owner == null &amp;&amp; victim.customName() == null)</ID>
+    <ID>ComplexCondition:Lookup.kt:!all &amp;&amp; hit != null &amp;&amp; first != null &amp;&amp; first.victim == hit.victim &amp;&amp; first.confidence == hit.confidence &amp;&amp; run.first.kind == line.kind &amp;&amp; run.first.player == line.player &amp;&amp; run.first.text == line.text &amp;&amp; run.oldest - line.timestamp &lt;= FOLD_MILLIS</ID>
+    <ID>ComplexCondition:Lookup.kt:!all &amp;&amp; run != null &amp;&amp; run.first.same == line.same &amp;&amp; run.first.undone == line.undone &amp;&amp; run.oldest - line.timestamp &lt;= FOLD_MILLIS</ID>
+    <ID>ComplexCondition:Lookup.kt:!crossing.containers &amp;&amp; (other is Container || other is PlayerEnder || other is MenuSlot)</ID>
+    <ID>ComplexCondition:Lookup.kt:Lookups$steps.ranOut &amp;&amp; short &amp;&amp; users.isNotEmpty() &amp;&amp; query.radius != null &amp;&amp; note == null</ID>
+    <ID>ComplexCondition:Lookup.kt:RowFilter$!(kind || caused(cause)) || amount != null || event != null &amp;&amp; eventId != event</ID>
+    <ID>ComplexCondition:Lookup.kt:RowFilter$actions != null &amp;&amp; !(rollback &amp;&amp; shape) &amp;&amp; actions.none { group -&gt; group.all(seen.acts) }</ID>
+    <ID>ComplexCondition:Lookup.kt:date == null &amp;&amp; clock == null || parts.size == 2 &amp;&amp; (date == null || clock == null)</ID>
+    <ID>ComplexCondition:Lookup.kt:users.isNotEmpty() &amp;&amp; radius == null &amp;&amp; players.isEmpty() &amp;&amp; event == null</ID>
+    <ID>ComplexCondition:MobItems.kt:MobItemListener$entity is Player || entity is AbstractArrow || entity is FallingBlock &amp;&amp; !entity.isValid</ID>
+    <ID>ComplexCondition:PfauProtectPlugin.kt:PfauProtectPlugin$!whole &amp;&amp; !found &amp;&amp; !(reachedEnd &amp;&amp; (checked &gt; 0 || unrecorded &gt; 0 || settling &gt; 0))</ID>
+    <ID>ComplexCondition:PfauProtectPlugin.kt:PfauProtectPlugin$!whole &amp;&amp; !found &amp;&amp; !(reachedEnd &amp;&amp; checked &gt; 0)</ID>
+    <ID>ComplexCondition:Plan.kt:RollbackReader$before == null || after == null || row.payloadBefore != null &amp;&amp; payload == null</ID>
+    <ID>ComplexCondition:Redstone.kt:RedstoneListener$data is Powerable &amp;&amp; data.isPowered || data is AnaloguePowerable &amp;&amp; data.power &gt; 0</ID>
+    <ID>ComplexCondition:Rollbacks.kt:ChunkRollback$alive == null &amp;&amp; (kind == EntityKind.REMOVED || kind != EntityKind.CREATED &amp;&amp; plan.removed)</ID>
+    <ID>ComplexCondition:Rollbacks.kt:ChunkRollback$pos == null || entity.world != home || seated.toSet() != seatsOf(entity.uniqueId, before).toSet() || leashed</ID>
+    <ID>ComplexCondition:Rollbacks.kt:Rollbacks$over != null &amp;&amp; event == null &amp;&amp; !query.global &amp;&amp; radius != null</ID>
+    <ID>ComplexCondition:Storage.kt:x in box.minX..box.maxX &amp;&amp; y in box.minY..box.maxY &amp;&amp; z in box.minZ..box.maxZ || !steps.take()</ID>
+    <ID>CyclomaticComplexMethod:Api.kt:Api$fun chatAs: CompletableFuture&lt;ChatPage&gt;</ID>
+    <ID>CyclomaticComplexMethod:BlockDestruction.kt:BlockDestructionListener$private fun file</ID>
+    <ID>CyclomaticComplexMethod:BlockDestruction.kt:BlockDestructionListener$private fun watchShapes</ID>
+    <ID>CyclomaticComplexMethod:BlockDestruction.kt:PistonCycles$@Synchronized fun move: List&lt;() -&gt; Unit&gt;</ID>
+    <ID>CyclomaticComplexMethod:BlockMechanisms.kt:internal fun dispenseChanges: List&lt;SlotChange&gt;</ID>
+    <ID>CyclomaticComplexMethod:Codec.kt:EntryCodec$private fun readHolder: Holder</ID>
+    <ID>CyclomaticComplexMethod:CommandBrackets.kt:CommandBrackets$private fun areasOf: List&lt;Area&gt;?</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:Confiscations$fun take</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:Confiscations$private fun drainBox: Int</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:Confiscations$private fun fromPlayer</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:Confiscations$private fun fromStashes</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:internal fun handMoves: List&lt;HandMove&gt;?</ID>
+    <ID>CyclomaticComplexMethod:Confiscation.kt:internal fun owedFor: List&lt;Owed&gt;</ID>
+    <ID>CyclomaticComplexMethod:ContainerCapture.kt:ContainerCaptureListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onClick</ID>
+    <ID>CyclomaticComplexMethod:ContainerCapture.kt:ContainerCaptureListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDeath</ID>
+    <ID>CyclomaticComplexMethod:ContainerCapture.kt:ContainerCaptureListener$private fun pass</ID>
+    <ID>CyclomaticComplexMethod:ContainerCapture.kt:Netting$fun diff: List&lt;Edge&gt;</ID>
+    <ID>CyclomaticComplexMethod:CopperGolems.kt:CopperGolemListener$@EventHandler(priority = EventPriority.MONITOR) fun onHand</ID>
+    <ID>CyclomaticComplexMethod:CoreProtectImport.kt:CoreProtectImport$private fun &lt;T : CpRow&gt; walk</ID>
+    <ID>CyclomaticComplexMethod:CoreProtectImport.kt:CoreProtectImport$private fun changesOf: List&lt;WorldChange&gt;</ID>
+    <ID>CyclomaticComplexMethod:CoreProtectImport.kt:CoreProtectImport$private fun importContainers</ID>
+    <ID>CyclomaticComplexMethod:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onHurt</ID>
+    <ID>CyclomaticComplexMethod:Holders.kt:HolderListener$@EventHandler(priority = EventPriority.MONITOR) fun onBlockUse</ID>
+    <ID>CyclomaticComplexMethod:Inspector.kt:Inspector$@EventHandler(priority = EventPriority.LOWEST) fun onInteract</ID>
+    <ID>CyclomaticComplexMethod:Intents.kt:Intents$fun explain: List&lt;Move&gt;</ID>
+    <ID>CyclomaticComplexMethod:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR) fun onUse</ID>
+    <ID>CyclomaticComplexMethod:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onUseOnEntity</ID>
+    <ID>CyclomaticComplexMethod:ItemUse.kt:internal fun useCause: Cause?</ID>
+    <ID>CyclomaticComplexMethod:ItemUse.kt:private fun spentElsewhere: Boolean</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$internal fun find: Found</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun answer</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun draw: Component</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun findEverywhere: Found?</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun findPlayers: Found</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun holderRef: HolderRef</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun rowOf: LookupRow</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:fun parseLookupQuery: LookupQuery</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:internal fun amountOrNull: IntRange?</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:internal fun crosses: Boolean</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:internal fun withTwins: List&lt;Line&gt;</ID>
+    <ID>CyclomaticComplexMethod:Lookup.kt:private fun endOrNull: End?</ID>
+    <ID>CyclomaticComplexMethod:McpServer.kt:McpServer$private fun answer: JsonObject</ID>
+    <ID>CyclomaticComplexMethod:McpTools.kt:McpTools$private fun run: Any</ID>
+    <ID>CyclomaticComplexMethod:McpTools.kt:McpTools$private fun words: String</ID>
+    <ID>CyclomaticComplexMethod:MobInventories.kt:internal fun explainPocket: List&lt;Pair&lt;SlotChange, PocketLabel?&gt;&gt;</ID>
+    <ID>CyclomaticComplexMethod:MobItems.kt:MobItemListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDeath</ID>
+    <ID>CyclomaticComplexMethod:MobItems.kt:MobItemListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDrop</ID>
+    <ID>CyclomaticComplexMethod:MobItems.kt:MobItemListener$private fun summoned</ID>
+    <ID>CyclomaticComplexMethod:NestedItems.kt:internal fun withContents: Made</ID>
+    <ID>CyclomaticComplexMethod:PfauProtectPlugin.kt:PfauProtectPlugin$private fun chat: Int</ID>
+    <ID>CyclomaticComplexMethod:PfauProtectPlugin.kt:PfauProtectPlugin$private fun checkPlanes: Boolean</ID>
+    <ID>CyclomaticComplexMethod:PfauProtectPlugin.kt:PfauProtectPlugin$private fun enable</ID>
+    <ID>CyclomaticComplexMethod:Plan.kt:RollbackReader$fun touchedBy: Map&lt;UUID, Set&lt;WorldBlock&gt;&gt;?</ID>
+    <ID>CyclomaticComplexMethod:Plan.kt:RollbackReader$internal fun around: Reading</ID>
+    <ID>CyclomaticComplexMethod:Plan.kt:RollbackReader$private fun plan: Reading</ID>
+    <ID>CyclomaticComplexMethod:Plan.kt:internal fun passedBy: List&lt;BlockRow&gt;</ID>
+    <ID>CyclomaticComplexMethod:PlaneSync.kt:PlaneSync$private fun settle: Outcome</ID>
+    <ID>CyclomaticComplexMethod:Redstone.kt:internal fun behind: Attributed?</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:ChunkRollback$fun run: Tally</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:ChunkRollback$private fun entity</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:ChunkRollback$private fun revert</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:Rollbacks$private fun run</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:Rollbacks.Run$private fun finish</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:Rollbacks.Run$private fun report</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:internal fun pairChests: Map&lt;BlockPos, BlockState&gt;</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:internal fun putBack: Int</ID>
+    <ID>CyclomaticComplexMethod:Rollbacks.kt:internal fun refusalOf: String?</ID>
+    <ID>CyclomaticComplexMethod:Storage.kt:RocksItemLog$private fun scan: EntryPage</ID>
+    <ID>CyclomaticComplexMethod:Storage.kt:WriterProgress$fun run</ID>
+    <ID>CyclomaticComplexMethod:Storage.kt:internal fun &lt;T&gt; RocksDB.newestInBox: BoxPage&lt;T&gt;</ID>
+    <ID>CyclomaticComplexMethod:Verbs.kt:internal fun verb: Component</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:Ghosts.kt:Ghosts$val (_, x, y, z) = ghost.at</ID>
+    <ID>DoubleMutabilityForCollection:Registry.kt:Registries$// The numbers a batch has minted and not yet written, seen only by the thread running it: every other // thread misses them in `ids` and waits in `assign` until the batch is on disk. private var batch: LinkedHashMap&lt;Pair&lt;RegistryNamespace, String&gt;, Int&gt;? = null</ID>
+    <ID>DoubleMutabilityForCollection:Storage.kt:RocksItemLog$var piece = ArrayList&lt;Transfer&gt;()</ID>
+    <ID>IgnoredReturnValue:BlockDestruction.kt:BlockDestructionListener$expect(Void, Cause.BLOCK_INTERACT_DROP, roots.key, spotOf(block.location), 1, entity.uniqueId)</ID>
+    <ID>IgnoredReturnValue:BlockDestruction.kt:BlockDestructionListener$let { roots -&gt; origins.expect(Void, Cause.BLOCK_INTERACT_DROP, roots.key, spotOf(block.location), 1, entity.uniqueId) }</ID>
+    <ID>IgnoredReturnValue:BlockDestruction.kt:expect(Void, cause, codec.encode(stack).key, spot, drop.amount, actor, reach, rolled = true, tag = tag)</ID>
+    <ID>IgnoredReturnValue:BlockDestruction.kt:expect(containerAt(block, slot), Cause.CONTAINER_BREAK_DROP, encoded.key, spot, encoded.count, actor, reach)</ID>
+    <ID>IgnoredReturnValue:BlockMechanisms.kt:BlockMechanismListener$expect(Void, Cause.CAMPFIRE_COOK_DROP, it, spotOf(block.location), result.amount)</ID>
+    <ID>IgnoredReturnValue:BlockMechanisms.kt:BlockMechanismListener$expect(Void, cause, key, spotOf(block.location), drop.amount, actor)</ID>
+    <ID>IgnoredReturnValue:BlockMechanisms.kt:BlockMechanismListener$let { origins.expect(Void, Cause.CAMPFIRE_COOK_DROP, it, spotOf(block.location), result.amount) }</ID>
+    <ID>IgnoredReturnValue:ContainerCapture.kt:ContainerCaptureListener$expect(slot.holder, Cause.DEATH_DROP, encoded.key, spot, qty, tag = player.uniqueId)</ID>
+    <ID>IgnoredReturnValue:Holders.kt:HolderListener$expect(EntitySlot(vehicle.uniqueId, slot), Cause.CONTAINER_BREAK_DROP, encoded.key, spot, encoded.count, actor, tag = vehicle.uniqueId)</ID>
+    <ID>IgnoredReturnValue:Holders.kt:HolderListener$expect(containerAt(block, 0), Cause.CONTAINER_REMOVE, it.key, spot, it.count, player.uniqueId)</ID>
+    <ID>IgnoredReturnValue:Holders.kt:HolderListener$let { val spot = spotOf(block.location.add(0.5, 1.0, 0.5)) origins.expect(containerAt(block, 0), Cause.CONTAINER_REMOVE, it.key, spot, it.count, player.uniqueId) }</ID>
+    <ID>IgnoredReturnValue:MobItems.kt:MobItemListener$expect(EntitySlot(mob.uniqueId, slot), cause, encoded.key, spot, need, killer, DEATH_REACH, tag = mob.uniqueId)</ID>
+    <ID>IgnoredReturnValue:MobItems.kt:MobItemListener$expect(Void, Cause.MOB_DROP, encoded.key, spot, need, killer, DEATH_REACH, tag = mob.uniqueId)</ID>
+    <ID>IgnoredReturnValue:MobItems.kt:MobItemListener$expect(Void, cause, encoded.key, spot, encoded.count, actor, reach)</ID>
+    <ID>IgnoredReturnValue:MobItems.kt:MobItemListener$expect(from(slot), Cause.CONTAINER_BREAK_DROP, key, spot, qty, killer, DEATH_REACH, tag = mob.uniqueId)</ID>
+    <ID>IgnoredReturnValue:Projectiles.kt:ProjectileListener$expect(Void, Cause.EYE_SURVIVE, key, spotOf(entity.location), 1)</ID>
+    <ID>IgnoredReturnValue:WorldItems.kt:WorldItemListener$expect(inside, Cause.CONTAINER_BREAK_DROP, child.key, spot, child.count, item.thrower)</ID>
+    <ID>ImplicitDefaultLocale:Tokens.kt:Tokens.Companion$"%02x".format(it)</ID>
+    <ID>InstanceOfCheckForException:Codec.kt:failure is E</ID>
+    <ID>LargeClass:BlockDestruction.kt:BlockDestructionListener : Listener</ID>
+    <ID>LargeClass:Lookup.kt:Lookups</ID>
+    <ID>LargeClass:PfauProtectPlugin.kt:PfauProtectPlugin : JavaPlugin</ID>
+    <ID>LargeClass:Storage.kt:RocksItemLog : AutoCloseableRegistryStorePlacedForms</ID>
+    <ID>LongMethod:Confiscation.kt:internal fun handMoves: List&lt;HandMove&gt;?</ID>
+    <ID>LongMethod:Lookup.kt:Lookups$private fun answer</ID>
+    <ID>LongMethod:Lookup.kt:fun parseLookupQuery: LookupQuery</ID>
+    <ID>LongMethod:PfauProtectPlugin.kt:PfauProtectPlugin$private fun enable</ID>
+    <ID>LongMethod:PfauProtectPlugin.kt:PfauProtectPlugin$private fun registerCommand</ID>
+    <ID>LongMethod:Plan.kt:RollbackReader$private fun plan: Reading</ID>
+    <ID>LongMethod:Rollbacks.kt:ChunkRollback$fun run: Tally</ID>
+    <ID>LongMethod:Rollbacks.kt:Rollbacks$private fun run</ID>
+    <ID>LongMethod:Verbs.kt:internal fun verb: Component</ID>
+    <ID>LongParameterList:Api.kt:Api</ID>
+    <ID>LongParameterList:BlockCodec.kt:BlockCodec$fun key: ByteArray</ID>
+    <ID>LongParameterList:BlockDestruction.kt:BlockDestructionListener</ID>
+    <ID>LongParameterList:BlockDestruction.kt:BlockDestructionListener$private fun file</ID>
+    <ID>LongParameterList:BlockDestruction.kt:internal fun expectDrops</ID>
+    <ID>LongParameterList:BlockDestruction.kt:internal fun moved</ID>
+    <ID>LongParameterList:BlockDestruction.kt:internal fun tookOver: List&lt;Transfer&gt;</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:BlockMechanismListener</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:BlockMechanismListener$private fun settleDispense</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:SpawnOrigins$fun expect</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:SpawnOrigins$fun expect: () -&gt; Int</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:SpawnOrigins$fun expectAny</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:SpawnOrigins$fun expectThrown</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:SpawnOrigins.Note</ID>
+    <ID>LongParameterList:BlockMechanisms.kt:internal fun slotRow</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun at: List&lt;BlockRow&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun byActor: ActorRows</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun entitiesAt: Window&lt;EntityRow&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun entitiesInChunk: Window&lt;EntityRow&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun inChunk: List&lt;BlockRow&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun newestInBox: ActorRows</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun windowAt: Window&lt;BlockRow&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$fun windowInBox: ActorRows</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$private fun &lt;T&gt; window: Window&lt;T&gt;</ID>
+    <ID>LongParameterList:BlockStore.kt:BlockLog$private fun inBox: ActorRows</ID>
+    <ID>LongParameterList:Codec.kt:EntryCodec$private fun writePosition</ID>
+    <ID>LongParameterList:CommandBrackets.kt:Area</ID>
+    <ID>LongParameterList:CommandBrackets.kt:CommandBrackets.Bracketed$private fun bracket: Int</ID>
+    <ID>LongParameterList:CommandBrackets.kt:Difference</ID>
+    <ID>LongParameterList:CommandBrackets.kt:Difference$fun add</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$fun restore</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun drainBox: Int</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun fromBoxes</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun fromConversions</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun fromPile</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun fromPlayer</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun fromStashes</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun give</ID>
+    <ID>LongParameterList:Confiscation.kt:Confiscations$private fun toPlayer</ID>
+    <ID>LongParameterList:Confiscation.kt:HandMove</ID>
+    <ID>LongParameterList:Confiscation.kt:Owed</ID>
+    <ID>LongParameterList:Confiscation.kt:internal fun followed: Owed</ID>
+    <ID>LongParameterList:Confiscation.kt:internal fun handMoves: List&lt;HandMove&gt;?</ID>
+    <ID>LongParameterList:Confiscation.kt:internal fun trace: List&lt;Owed&gt;</ID>
+    <ID>LongParameterList:ContainerCapture.kt:ContainerCaptureListener</ID>
+    <ID>LongParameterList:ContainerCapture.kt:Netting$fun diff: List&lt;Edge&gt;</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport$private fun signTextAt: ByteArray?</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport.CpBlock</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport.CpItem</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport.CpLine</ID>
+    <ID>LongParameterList:CoreProtectImport.kt:CoreProtectImport.CpSign</ID>
+    <ID>LongParameterList:EntityCapture.kt:EntityCapture</ID>
+    <ID>LongParameterList:EntityCapture.kt:EntityCapture$private fun changedSince</ID>
+    <ID>LongParameterList:EntityCapture.kt:EntityCapture$private fun hit</ID>
+    <ID>LongParameterList:Ghosts.kt:internal fun nearest: List&lt;Ghost&gt;</ID>
+    <ID>LongParameterList:Intents.kt:Intent</ID>
+    <ID>LongParameterList:Intents.kt:Intents$fun explain: List&lt;Move&gt;</ID>
+    <ID>LongParameterList:Intents.kt:Intents$private fun pick: Int</ID>
+    <ID>LongParameterList:Lookup.kt:Line</ID>
+    <ID>LongParameterList:Lookup.kt:Lookups$private fun answer</ID>
+    <ID>LongParameterList:Lookup.kt:Lookups$private fun holderRows: EntryPage</ID>
+    <ID>LongParameterList:Lookup.kt:Lookups$private fun planeLines: List&lt;Line&gt;</ID>
+    <ID>LongParameterList:Lookup.kt:internal fun showPage</ID>
+    <ID>LongParameterList:McpServer.kt:McpServer</ID>
+    <ID>LongParameterList:McpServer.kt:McpServer$private fun record</ID>
+    <ID>LongParameterList:MechanismCapture.kt:MechanismCaptureListener$private fun submit</ID>
+    <ID>LongParameterList:MechanismCapture.kt:TickCoalescer$fun add</ID>
+    <ID>LongParameterList:MobInventories.kt:PocketLabel</ID>
+    <ID>LongParameterList:Model.kt:Transfer</ID>
+    <ID>LongParameterList:Model.kt:Transfer$constructor</ID>
+    <ID>LongParameterList:NestedItems.kt:internal fun withContents: Made</ID>
+    <ID>LongParameterList:PfauProtectApi.kt:PfauProtectPreLogEvent</ID>
+    <ID>LongParameterList:PfauProtectPlugin.kt:Running</ID>
+    <ID>LongParameterList:Plan.kt:EntityPlan</ID>
+    <ID>LongParameterList:Plan.kt:PositionPlan</ID>
+    <ID>LongParameterList:Plan.kt:Refill</ID>
+    <ID>LongParameterList:Plan.kt:RollbackReader$internal fun around: Reading</ID>
+    <ID>LongParameterList:Plan.kt:RollbackReader$private fun origins: Map&lt;WorldBlock, String&gt;</ID>
+    <ID>LongParameterList:Plan.kt:RollbackReader$private fun plan: Reading</ID>
+    <ID>LongParameterList:Plan.kt:RollbackReader$private fun planOf: Reading</ID>
+    <ID>LongParameterList:Rollbacks.kt:ChunkRollback</ID>
+    <ID>LongParameterList:Rollbacks.kt:ChunkRollback$private fun entity</ID>
+    <ID>LongParameterList:Rollbacks.kt:Rollbacks</ID>
+    <ID>LongParameterList:Rollbacks.kt:Rollbacks$private fun dispatch</ID>
+    <ID>LongParameterList:Rollbacks.kt:Rollbacks$private fun run</ID>
+    <ID>LongParameterList:Rollbacks.kt:Rollbacks.Run</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$fun actorPage: EntryPage</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$fun boxPage: EntryPage</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$fun holderPage: EntryPage</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$fun owe</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$fun regionPage: EntryPage</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$private fun entryOf</ID>
+    <ID>LongParameterList:Storage.kt:RocksItemLog$private fun scan: EntryPage</ID>
+    <ID>LongParameterList:Storage.kt:internal fun &lt;T&gt; RocksDB.newestInBox: BoxPage&lt;T&gt;</ID>
+    <ID>LongParameterList:Ui.kt:Ui$fun coordinates: Component</ID>
+    <ID>LongParameterList:Ui.kt:Ui$fun place: Component</ID>
+    <ID>LongParameterList:Ui.kt:Ui$private fun place: Component</ID>
+    <ID>LoopWithTooManyJumpStatements:BlockCapture.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:BlockMechanisms.kt:BlockMechanismListener$for</ID>
+    <ID>LoopWithTooManyJumpStatements:BlockMechanisms.kt:SpawnOrigins$while</ID>
+    <ID>LoopWithTooManyJumpStatements:BlockMechanisms.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Confiscation.kt:Confiscations$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Confiscation.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:ContainerCapture.kt:ContainerCaptureListener$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ContainerCapture.kt:Netting$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CoreProtectImport.kt:CoreProtectImport$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CoreProtectImport.kt:CoreProtectImport$while</ID>
+    <ID>LoopWithTooManyJumpStatements:Ghosts.kt:Ghosts$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Intents.kt:Intents$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Intents.kt:Intents$while</ID>
+    <ID>LoopWithTooManyJumpStatements:Lookup.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Lookup.kt:while</ID>
+    <ID>LoopWithTooManyJumpStatements:MobInventories.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:MobItems.kt:MobItemListener$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Plan.kt:RollbackReader$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Plan.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Redstone.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Rollbacks.kt:ChunkRollback$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Rollbacks.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:Storage.kt:while</ID>
+    <ID>MagicNumber:Api.kt:Api$4</ID>
+    <ID>MagicNumber:BlockDestruction.kt:BlockDestructionListener$4</ID>
+    <ID>MagicNumber:BlockMechanisms.kt:BlockMechanismListener$0.5</ID>
+    <ID>MagicNumber:BlockStore.kt:BlockLog$12</ID>
+    <ID>MagicNumber:BlockStore.kt:BlockLog$3</ID>
+    <ID>MagicNumber:BlockStore.kt:BlockLog$4</ID>
+    <ID>MagicNumber:BlockStore.kt:BlockLog$5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ADVANCEMENT_REWARD$0x3E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ANVIL_COMBINE$0x45</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ARMOR_STAND_SWAP$0x6B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BANNER_DUPLICATE$0xC6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BEACON_PAYMENT$0x5E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BEEHIVE_HARVEST$0xA6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_BED_EXPLOSION$0xD4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_BONEMEAL$0xE1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_BUCKET$0xCC</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_COMMAND$0xCA</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_BREAK$0xAB</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_EXPLOSION$0xAC</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_FIRE$0xAD</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_OTHER$0xAF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_PISTON$0xAE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_PLACE$0xAA</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CP_SIGN$0xB6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_CREEPER$0xD3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_DISPENSER$0xED</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_ENDERMAN$0xE6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_END_CRYSTAL$0xD6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_ENTITY_SWITCH$0xCF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_EXPLOSION$0xD7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FADE$0xE3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FALL_LAND$0xDF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FALL_START$0xDE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FIREBALL$0xBE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FIRE_BURN$0xD8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FIRE_SPREAD$0xD9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FORM$0xE4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_FROST_WALKER$0xEB</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_GROW$0xE0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_LEAF_DECAY$0xE2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_LIQUID_DESTROY$0xDA</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_LIQUID_FLOW$0x9D</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_LIQUID_FORM$0xDB</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_MOB_GRIEF$0xEC</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PISTON_EXTEND$0xDC</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PISTON_RETRACT$0xDD</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PLAYER_BREAK$0xD1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PLAYER_PLACE$0xD0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PLAYER_SWITCH$0xCE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PLAYER_USE$0xCD</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PLUGIN$0x9F</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PORTAL_CREATE$0xEE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_PORTAL_DESTROY$0xEF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_RAVAGER$0xE8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_RESPAWN_ANCHOR$0xD5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SCULK$0xE5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SHAPE$0xBF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SIGN_EDIT$0xFE</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SILVERFISH$0xE9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SNOWMAN$0xEA</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_SPONGE$0xCB</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_TNT$0xD2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLK_WITHER$0xE7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLOCK_DROP$0x30</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLOCK_INTERACT_DROP$0x3D</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BLOCK_PLACE$0x50</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BONEMEAL_USE$0x51</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOOK_COPY$0xC5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOOK_EDIT$0xB3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOOK_ONTO_LECTERN$0x57</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOOK_SIGN$0xC4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOTTLE_EMPTY$0x5F</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BOTTLE_FILL$0x5C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BREW$0x44</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BREWING_FUEL_CONSUME$0xA2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BREWING_INGREDIENT_CONSUME$0xA1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BRUSHABLE_REVEAL$0xA7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUCKET_CAPTURE_MOB$0x68</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUCKET_EMPTY$0x53</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUCKET_FILL$0x52</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUCKET_RELEASE_MOB$0x69</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUNDLE_DUMP$0x82</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUNDLE_EXTRACT$0x81</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUNDLE_INSERT$0x80</ID>
+    <ID>MagicNumber:Cause.kt:Cause.BUNDLE_SPILL_DESTROYED$0x83</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CAMPFIRE_COOK_DROP$0xA5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CARTOGRAPHY$0x4D</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CAULDRON_WASH$0x5D</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_CLONE_CONTAINER$0xF5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_CLONE_MOVE_VOID$0xF6</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_DATA_MERGE$0xF7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_ENCHANT$0xFC</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_GIVE$0xF0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_ITEM_COPY$0xF3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_ITEM_MODIFY$0xF2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_ITEM_REPLACE$0xF1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_KILL_ITEM$0xFB</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_LOOT$0xF4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_SETBLOCK_FILL_FILL$0xF8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_SETBLOCK_FILL_VOID$0xF9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CMD_SUMMON_ITEMS$0xFA</ID>
+    <ID>MagicNumber:Cause.kt:Cause.COLLECT_ALL$0x0C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.COMPOSTER_BONEMEAL$0xA4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.COMPOSTER_CONSUME$0xA3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONSUME_FOOD$0x4E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONSUME_REMAINDER$0x4F</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_ADD$0x10</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_BREAK_DROP$0x12</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_BREAK_PACK$0x13</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_NAMED$0xA8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_PLACE_UNPACK$0x14</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_REMOVE$0x11</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CONTAINER_THROW$0xB5</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CP_CONTAINER_ADD$0xB7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CP_CONTAINER_REMOVE$0xB8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CP_ENTITY_KILLED$0xB9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CRAFTER_EMIT$0x1E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CRAFT_CONSUME$0x40</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CRAFT_REMAINDER$0x42</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CRAFT_RESULT$0x41</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CREATIVE_CLONE$0xB0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CREATIVE_PICK$0xB1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CREATIVE_SET$0x3F</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CROSSBOW_LOAD$0x84</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CROSSBOW_SHOOT$0x85</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CURSOR_PLACE$0x06</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CURSOR_SWAP$0x08</ID>
+    <ID>MagicNumber:Cause.kt:Cause.CURSOR_TAKE$0x07</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DEATH_DESTROY_VANISHING$0x92</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DEATH_DROP$0x91</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DIRECT_NEW_ITEM$0xB2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DISPENSED_PROJECTILE$0x7C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DISPENSER_BEHAVIOR$0x1C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DISPENSER_EJECT$0x1B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DROPPER_EJECT$0x1A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DROPPER_PUSH$0x19</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DROP_MENU_CLOSE$0x03</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DROP_ON_DISCONNECT$0x04</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DURABILITY_BREAK$0xC1</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DURABILITY_DAMAGE$0xC0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DYE_ITEM$0xC3</ID>
+    <ID>MagicNumber:Cause.kt:Cause.DYE_MOB$0x64</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENCHANT_APPLY$0x49</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENCHANT_LAPIS_CONSUME$0x4A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_BREAK_DROP$0x6D</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_BROKEN$0x98</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_CHANGED$0x9A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_HURT$0x86</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_KILLED$0x97</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_LED$0x9B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ENTITY_UNTIED$0x87</ID>
+    <ID>MagicNumber:Cause.kt:Cause.EQUIP_ARMOR$0x0E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.EQUIP_MOB$0x62</ID>
+    <ID>MagicNumber:Cause.kt:Cause.EYE_INTO_FRAME$0x5A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.EYE_SHATTER$0x79</ID>
+    <ID>MagicNumber:Cause.kt:Cause.EYE_SURVIVE$0x78</ID>
+    <ID>MagicNumber:Cause.kt:Cause.FEED_MOB$0x60</ID>
+    <ID>MagicNumber:Cause.kt:Cause.FIREWORK_LAUNCH$0x7B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.FISHING_CATCH$0x37</ID>
+    <ID>MagicNumber:Cause.kt:Cause.FURNACE_FUEL_REMAINDER$0xA0</ID>
+    <ID>MagicNumber:Cause.kt:Cause.GIFT_DROP$0x3B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.GIVE_ITEM_TO_MOB$0x6A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.GRINDSTONE$0x46</ID>
+    <ID>MagicNumber:Cause.kt:Cause.HOPPER_MINECART_PULL$0x18</ID>
+    <ID>MagicNumber:Cause.kt:Cause.HOPPER_PULL_CONTAINER$0x15</ID>
+    <ID>MagicNumber:Cause.kt:Cause.HOPPER_PULL_GROUND$0x16</ID>
+    <ID>MagicNumber:Cause.kt:Cause.HOPPER_PUSH$0x17</ID>
+    <ID>MagicNumber:Cause.kt:Cause.HOTBAR_SWAP$0x0A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.INVENTORY_LOAD$0x94</ID>
+    <ID>MagicNumber:Cause.kt:Cause.INVENTORY_OVERFLOW_DROP$0x05</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_DESPAWN$0x22</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_DESTROY_CACTUS$0x26</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_DESTROY_EXPLOSION$0x28</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_DESTROY_FIRE$0x25</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_DESTROY_VOID$0x27</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_INTO_SINGLE_BLOCK$0x58</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_MERGE$0x21</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_PICKUP_BY_MOB$0x23</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_PICKUP_BY_MOB_INV$0x24</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_SPAWN$0x20</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_USED$0x5B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ITEM_VANISHED$0x95</ID>
+    <ID>MagicNumber:Cause.kt:Cause.LEASH_ATTACH$0x66</ID>
+    <ID>MagicNumber:Cause.kt:Cause.LEASH_DROP$0x67</ID>
+    <ID>MagicNumber:Cause.kt:Cause.LOOM$0x4C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.LOOT_GENERATE$0x34</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MAP_CLONE$0xC7</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MAP_FILL$0xC9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MAP_SCALE_LOCK$0xC8</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MENU_CLOSE_RETURN$0x90</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_BRED$0x99</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_DROP$0x31</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_EQUIPMENT_DROP$0x32</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_EQUIPMENT_LOST$0x6E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_SPAWN_EQUIPMENT$0x33</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_THROW_ITEM$0x29</ID>
+    <ID>MagicNumber:Cause.kt:Cause.MOB_TRANSFORM$0x6C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.NAME_TAG$0x65</ID>
+    <ID>MagicNumber:Cause.kt:Cause.OFFHAND_SWAP$0x0B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PIGLIN_BARTER$0x3A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PLACE_ENTITY_ITEM$0x59</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PLAYER_DIED$0xA9</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PLAYER_KILLED$0x9C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_DEFLECT_DROP$0x73</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_DESPAWN$0x75</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_HIT_VOID$0x74</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_PICKUP$0x72</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_SHOT$0x70</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PROJ_SHOT_PHANTOM$0x71</ID>
+    <ID>MagicNumber:Cause.kt:Cause.PURGE_OPENING$0x9E</ID>
+    <ID>MagicNumber:Cause.kt:Cause.QUICK_MOVE$0x09</ID>
+    <ID>MagicNumber:Cause.kt:Cause.RECIPE_BOOK_FILL$0xB4</ID>
+    <ID>MagicNumber:Cause.kt:Cause.RECORD_INTO_JUKEBOX$0x56</ID>
+    <ID>MagicNumber:Cause.kt:Cause.ROLLBACK$0x96</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SHEARING_DROP$0x3C</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SHEAR_MOB$0x63</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SMELT$0x43</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SMITHING_TRANSFORM$0x47</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SMITHING_TRIM$0x48</ID>
+    <ID>MagicNumber:Cause.kt:Cause.SPAWN_EGG_USE$0x54</ID>
+    <ID>MagicNumber:Cause.kt:Cause.STONECUTTER$0x4B</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TAME_MOB$0x61</ID>
+    <ID>MagicNumber:Cause.kt:Cause.THROWN_CONSUMED$0x7A</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TOTEM_CONSUME$0x93</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRADE_PAYMENT$0x39</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRADE_RESULT$0x38</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRANSMUTE_ON_BREAK$0xC2</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRIAL_SPAWNER_REWARD$0x36</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRIDENT_DROP$0x77</ID>
+    <ID>MagicNumber:Cause.kt:Cause.TRIDENT_LOYALTY_RETURN$0x76</ID>
+    <ID>MagicNumber:Cause.kt:Cause.UNKNOWN$0xFF</ID>
+    <ID>MagicNumber:Cause.kt:Cause.VAULT_REWARD$0x35</ID>
+    <ID>MagicNumber:Cause.kt:Cause.WAX_APPLY$0x55</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.BOOK$6</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CHAT_GLOBAL$8</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CHAT_LOCAL$7</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CP_CHAT$9</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CP_COMMAND$10</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CP_JOIN$11</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.CP_QUIT$12</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.HIT$4</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.QUIT$3</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatKind.TOTEM$5</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatLog$10</ID>
+    <ID>MagicNumber:ChatLog.kt:ChatLog$12</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$0x7F</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$0x80</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$0xFF</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$16</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$32</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$7</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$70</ID>
+    <ID>MagicNumber:Codec.kt:ByteReader$8</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$0x80</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$0xFF</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$0xFFFF_FFFFL</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$16</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$31</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$56</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$7</ID>
+    <ID>MagicNumber:Codec.kt:ByteWriter$8</ID>
+    <ID>MagicNumber:Codec.kt:EntryCodec$5</ID>
+    <ID>MagicNumber:Codec.kt:EntryCodec$6</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$0xFF</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$15</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$4</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$40</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$6</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$7</ID>
+    <ID>MagicNumber:Codec.kt:Zcode$8</ID>
+    <ID>MagicNumber:CommandBrackets.kt:Area$4</ID>
+    <ID>MagicNumber:CommandBrackets.kt:CommandBrackets$4</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$10</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$1000</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$11</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$12</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$13</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$20</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$3</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$30</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$4</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$5</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$6</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$7</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$8</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport$9</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport.Companion$0x0FFFFFFF</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport.Companion$28</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport.Companion$30</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport.Companion$31</ID>
+    <ID>MagicNumber:CoreProtectImport.kt:CoreProtectImport.Companion$32</ID>
+    <ID>MagicNumber:CoreProtectSource.kt:CoreProtectSource.Companion$0xFF</ID>
+    <ID>MagicNumber:CoreProtectSource.kt:CoreProtectSource.Companion$11</ID>
+    <ID>MagicNumber:EntityCapture.kt:EntityCapture$16.0</ID>
+    <ID>MagicNumber:Ghosts.kt:0.5</ID>
+    <ID>MagicNumber:Ghosts.kt:4</ID>
+    <ID>MagicNumber:Ghosts.kt:Ghosts$54</ID>
+    <ID>MagicNumber:Ghosts.kt:Ghosts$8</ID>
+    <ID>MagicNumber:Ghosts.kt:Ghosts$9</ID>
+    <ID>MagicNumber:Lookup.kt:1000</ID>
+    <ID>MagicNumber:Lookup.kt:3</ID>
+    <ID>MagicNumber:Lookup.kt:36</ID>
+    <ID>MagicNumber:Lookup.kt:4</ID>
+    <ID>MagicNumber:Lookup.kt:EventRef.Companion$3</ID>
+    <ID>MagicNumber:Lookup.kt:LookupQuery$1000</ID>
+    <ID>MagicNumber:Lookup.kt:Lookups$4</ID>
+    <ID>MagicNumber:Lookup.kt:Lookups$99</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$200</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$202</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$400</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$401</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$405</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$413</ID>
+    <ID>MagicNumber:McpServer.kt:McpServer$500</ID>
+    <ID>MagicNumber:McpTools.kt:McpTools$60_000</ID>
+    <ID>MagicNumber:MobInventories.kt:12</ID>
+    <ID>MagicNumber:MobInventories.kt:3</ID>
+    <ID>MagicNumber:Model.kt:Confidence.AGGRO$3</ID>
+    <ID>MagicNumber:Model.kt:EntityKind.DROPPED$4</ID>
+    <ID>MagicNumber:Model.kt:EntityKind.MOVED$3</ID>
+    <ID>MagicNumber:Model.kt:EntityKind.PLAYER_DIED$5</ID>
+    <ID>MagicNumber:Model.kt:EntityKind.TOTEM_POPPED$6</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$0.5</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$1000</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$1_048_576.0</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$24</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$4</ID>
+    <ID>MagicNumber:PfauProtectPlugin.kt:PfauProtectPlugin$60</ID>
+    <ID>MagicNumber:Places.kt:Places$0xFF</ID>
+    <ID>MagicNumber:Places.kt:Places$5</ID>
+    <ID>MagicNumber:Places.kt:Places$64</ID>
+    <ID>MagicNumber:Places.kt:Places$8</ID>
+    <ID>MagicNumber:Redstone.kt:4</ID>
+    <ID>MagicNumber:Registry.kt:Registries$16</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.BLOCK_STATE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.BLOCK_STATE$7</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.DAMAGE_TYPE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.DAMAGE_TYPE$9</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.DATA_COMPONENT_TYPE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.DATA_COMPONENT_TYPE$3</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.ENCHANTMENT$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.ENTITY_TYPE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.ITEM_TYPE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.MENU_TYPE$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.MENU_TYPE$8</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.PLAYER$6</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.POTION$0xFFFF</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.POTION$4</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.WORLD$0xFFFE</ID>
+    <ID>MagicNumber:Registry.kt:RegistryNamespace.WORLD$5</ID>
+    <ID>MagicNumber:Rollbacks.kt:4</ID>
+    <ID>MagicNumber:Rollbacks.kt:ChunkHold$50</ID>
+    <ID>MagicNumber:Rollbacks.kt:ChunkRollback$0.01</ID>
+    <ID>MagicNumber:Rollbacks.kt:ChunkRollback$16</ID>
+    <ID>MagicNumber:Rollbacks.kt:ChunkRollback$3</ID>
+    <ID>MagicNumber:Rollbacks.kt:ChunkRollback$4</ID>
+    <ID>MagicNumber:Rollbacks.kt:Rollbacks$1000</ID>
+    <ID>MagicNumber:Rollbacks.kt:Rollbacks$1_000_000</ID>
+    <ID>MagicNumber:Rollbacks.kt:Rollbacks.Run$1e9</ID>
+    <ID>MagicNumber:Settings.kt:Settings$100_000</ID>
+    <ID>MagicNumber:Settings.kt:Settings$1_000</ID>
+    <ID>MagicNumber:Settings.kt:Settings$1_000_000</ID>
+    <ID>MagicNumber:Settings.kt:Settings$24</ID>
+    <ID>MagicNumber:Settings.kt:Settings$60</ID>
+    <ID>MagicNumber:Settings.kt:Settings$60_000</ID>
+    <ID>MagicNumber:Settings.kt:Settings$65_535</ID>
+    <ID>MagicNumber:Storage.kt:8</ID>
+    <ID>MagicNumber:Storage.kt:ChunkTime$0xFF</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$0x07</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$0xFF</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$10</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$11</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$12</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$16</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$3</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$4</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$4L</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$5</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$6</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$6L</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$7</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$8</ID>
+    <ID>MagicNumber:Storage.kt:RocksItemLog$9</ID>
+    <ID>MagicNumber:Storage.kt:WriterProgress$1_000_000</ID>
+    <ID>MagicNumber:Storage.kt:WriterProgress$60_000</ID>
+    <ID>MagicNumber:Ui.kt:Ui$8</ID>
+    <ID>MaxLineLength:Access.kt:if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) return runCatching { LuckPermsAccess.has(access.player, permission) }.getOrNull()</ID>
+    <ID>MaxLineLength:Api.kt:Api$(kinds.isEmpty() || line.kind.name.lowercase() in kinds || "chat" in kinds &amp;&amp; line.kind.said) &amp;&amp; said(line) &amp;&amp; (request.world == null || near(line.world, line.x, line.y, line.z))</ID>
+    <ID>MaxLineLength:Api.kt:Api$// Entries (a token each, when hidden) are made after the page is cut, not for every row before it. Stable: equal times keep their order.</ID>
+    <ID>MaxLineLength:Attribution.kt:Attribution$*</ID>
+    <ID>MaxLineLength:Attribution.kt:Attribution$val confidence = if (row.confidence == Confidence.NEARBY || row.confidence == Confidence.AGGRO) row.confidence else Confidence.INFERRED</ID>
+    <ID>MaxLineLength:BlockCodec.kt:EntityCodec$val death = if (version == WITH_DEATH) v.varInt().takeIf { it &gt; 0 }?.let { names.keyOf(RegistryNamespace.DAMAGE_TYPE, it - 1) } else null</ID>
+    <ID>MaxLineLength:BlockDestruction.kt:BlockDestructionListener$if (at != null &amp;&amp; plugin.isEnabled) plugin.server.regionScheduler.execute(plugin, at) { grew(sites, Cause.BLK_GROW, by, timestamp) }</ID>
+    <ID>MaxLineLength:BlockMechanisms.kt:BlockMechanismListener$slotRow(true, containerAt(block, FURNACE_RESULT_SLOT), Void, result, event.result.amount, Cause.SMELT, timestamp, Kind.MUTATE)</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLog$db</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLog$db.forEachRow(entitiesCf) { key, _ -&gt; if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, ENTITY_PLANE), NOTHING) }</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLog$db.forEachRow(rowsCf) { key, _ -&gt; if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, BLOCK_PLANE), NOTHING) }</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLog$require</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLog$val</ID>
+    <ID>MaxLineLength:BlockStore.kt:BlockLogs$return logs.computeIfAbsent(world) { BlockLog(dirOf(it), shared, { changes -&gt; watch(it, changes) }) { change -&gt; keeps(it, change) } }</ID>
+    <ID>MaxLineLength:ChatLog.kt:BookEdit$"$book$FIELD${clean(title.orEmpty())}" + pages.joinToString("") { "$PAGE${it.number}$FIELD${clean(it.before)}$FIELD${clean(it.after)}" }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$for (slot in 0 until ender.size) left -= drainBox(ender.getItem(slot), form, left, now, actor, direct) { ender.setItem(slot, it) }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$for (slot in 0 until inventory.size) left -= drainBox(inventory.getItem(slot), form, left, now, actor, direct) { inventory.setItem(slot, it) }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$fromPlayer(player, all, actor, sender, gone = gone, taken = taken) { item, left -&gt; fromStashes(item, left, actor, sender, gone, taken) }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$if (left &gt; 0) Bukkit.getAsyncScheduler().runNow(plugin) { ledger.owe(player.uniqueId, formId, -left, actor, since = asOf, slots = slots) }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$if (marks.isNotEmpty()) sink(listOf(Transfer(Cause.ROLLBACK, Void, Void, form, null, 1, System.currentTimeMillis(), actor = actor, reverts = marks)))</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$private</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$sender?.sayNamed(" took back $got ${name(item.formId)} from the container at ${placeText(stash.world, stash.x, stash.y, stash.z, Places.hidden(sender))} it was put into.")</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$sender?.sayNamed(" took back $got ${name(item.formId)} out of a shulker box lying at ${placeText(at.world.uid, at.blockX, at.blockY, at.blockZ, Places.hidden(sender))}.")</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$val left = if (rest == 0) 0 else inventory.addItem(CraftItemStack.asBukkitCopy(made.stack.copyWithCount(rest))).values.sumOf { it.amount }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$val lying = if (piles.isEmpty()) emptyList() else listOf("${piles.map { it.taker }.distinct().size} items lying in the world: ${amounts(piles)}")</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$val rows = arrayListOf(Transfer(Cause.ROLLBACK, ItemEntityRef(pile.uniqueId), Void, encoded.form, encoded.damage, n, now, actor = actor))</ID>
+    <ID>MaxLineLength:Confiscation.kt:Confiscations$val toThem = { made: Made -&gt; online.scheduler.run(plugin, { toPlayer(online, formId, made, qty, actor, sender, slots, asOf) }) { owe() } ?: owe() }</ID>
+    <ID>MaxLineLength:Confiscation.kt:Fallen$.</ID>
+    <ID>MaxLineLength:Confiscation.kt:for</ID>
+    <ID>MaxLineLength:Confiscation.kt:moves += HandMove(player, false, listOf(followed(ledger, player, form, qty, fromTs, pileRows)), entries.map { marks.getValue(it.first) })</ID>
+    <ID>MaxLineLength:Confiscation.kt:owed += if (out.counterparty == Void) listOf(Owed(Vanished(lead.uuid), formId, n)) else trace(out.counterparty, formId, n, rowsOf, hops + 1, spent)</ID>
+    <ID>MaxLineLength:Confiscation.kt:return ownRows(ledger, since, PlayerInv(player, 0), PlayerEquip(player, 0)).filter { it.itemFormId == formId &amp;&amp; it.qty &lt; 0 &amp;&amp; it.counterparty in undone }.sumOf { -it.qty }</ID>
+    <ID>MaxLineLength:ContainerCapture.kt:if (transformed.isNotEmpty()) rest += if (transformed.size &gt; 1) transformed.map { it.copy(confidence = Confidence.FACT) } else transformed</ID>
+    <ID>MaxLineLength:Contents.kt:val</ID>
+    <ID>MaxLineLength:Contents.kt:val back = ActionButton.create(Ui.text(tr("Back", "Назад")), null, 100, DialogAction.staticAction(ClickEvent.runCommand("/pp contents $payload")))</ID>
+    <ID>MaxLineLength:CopperGolems.kt:internal</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport$"SELECT rowid, $SIGN_COLUMNS FROM co_sign WHERE wid = ? AND x = ? AND z = ? AND y = ? AND time &lt;= ? AND rowid &lt; ? ORDER BY time DESC, rowid DESC LIMIT 1"</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport$"SELECT rowid, $SIGN_COLUMNS FROM co_sign WHERE wid = ? AND x = ? AND z = ? AND y = ? AND time BETWEEN ? AND ? AND action = 0 ORDER BY time DESC, rowid DESC LIMIT 1"</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport$users = source.all("co_user", "id, user, uuid") { it.getInt(1) to CpUser(it.getString(2), it.getString(3)?.let(::uuidOrNull)) }</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport$val (cause, from, to) = if (row.action == 1) Triple(Cause.CP_CONTAINER_ADD, Void, box) else Triple(Cause.CP_CONTAINER_REMOVE, box, Void)</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport$val stack = row.metadata?.let { runCatching { meta(it, bare) }.getOrNull() ?: bare.also { counts.add("item meta lost") } } ?: bare</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport${ CpBlock(it.getLong(1), it.getLong(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8), it.getBytes(9)?.toString(Charsets.UTF_8), it.getInt(10), it.getInt(11)) }</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport${ CpItem(it.getLong(1), it.getLong(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8), it.getInt(9), it.getBytes(10), it.getInt(11), it.getInt(12)) }</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport${ CpLine(it.getLong(1), it.getLong(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getInt(8).toString()) }</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport${ CpLine(it.getLong(1), it.getLong(2), it.getInt(3), it.getInt(4), it.getInt(5), it.getInt(6), it.getInt(7), it.getString(8).orEmpty()) }</ID>
+    <ID>MaxLineLength:CoreProtectImport.kt:CoreProtectImport.Companion$fun parse</ID>
+    <ID>MaxLineLength:EntityOrigin.kt:EntityOriginListener$is Player -&gt; origins.appeared(event.entity.uniqueId, source.uniqueId, if (source === damager) Confidence.FACT else Confidence.INFERRED)</ID>
+    <ID>MaxLineLength:Ghosts.kt:Ghosts$if</ID>
+    <ID>MaxLineLength:Ghosts.kt:fun distance</ID>
+    <ID>MaxLineLength:Holders.kt:HolderListener$capture.intend(click.player, Intent(cause, to = EntitySlot(mob.uniqueId, index), form = put.form, qty = put.count, holder = hand))</ID>
+    <ID>MaxLineLength:Holders.kt:HolderListener$capture.intend(player, Intent(Cause.ARMOR_STAND_SWAP, from = takeFrom(stand, slot, taken.form), form = taken.form, qty = taken.count))</ID>
+    <ID>MaxLineLength:Holders.kt:HolderListener$capture.intend(player, Intent(Cause.ARMOR_STAND_SWAP, to = to, form = given.form, qty = 1, holder = capture.handSlot(player, event.hand)))</ID>
+    <ID>MaxLineLength:Holders.kt:HolderListener$capture.intend(player, Intent(Cause.PLACE_ENTITY_ITEM, to = to, form = form, qty = 1, holder = hand?.let { capture.handSlot(player, it) }))</ID>
+    <ID>MaxLineLength:Holders.kt:HolderListener$origins.expect(EntitySlot(vehicle.uniqueId, slot), Cause.CONTAINER_BREAK_DROP, encoded.key, spot, encoded.count, actor, tag = vehicle.uniqueId)</ID>
+    <ID>MaxLineLength:Lookup.kt:// projectile's or a frame's, hence the check. An ender chest is a container (as is a station's menu slot) in CoreProtect's sense, not a hand.</ID>
+    <ID>MaxLineLength:Lookup.kt:Action$INVENTORY_ADD : Action</ID>
+    <ID>MaxLineLength:Lookup.kt:Action$INVENTORY_REMOVE : Action</ID>
+    <ID>MaxLineLength:Lookup.kt:Action$ITEM_ADD : Action</ID>
+    <ID>MaxLineLength:Lookup.kt:Action$ITEM_REMOVE : Action</ID>
+    <ID>MaxLineLength:Lookup.kt:Action$REMOVE : Action</ID>
+    <ID>MaxLineLength:Lookup.kt:ActionButton.create(Ui.text(mark, Ui.WHO), Ui.text(tr("Page $to", "Стр. $to")), BUTTON_WIDTH, DialogAction.staticAction(ClickEvent.runCommand(it)))</ID>
+    <ID>MaxLineLength:Lookup.kt:EventRef.Companion$return EventRef(parts[0].toLongOrNull() ?: return null, spot.x, spot.y, spot.z, parts[2].toLongOrNull() ?: return null, spot.world)</ID>
+    <ID>MaxLineLength:Lookup.kt:LookupArgument$val keys = said.mapNotNullTo(HashSet()) { word -&gt; Param.of(word.substringBefore(':')).takeIf { ':' in word &amp;&amp; it !in REPEATABLE } }</ID>
+    <ID>MaxLineLength:Lookup.kt:LookupQuery$return</ID>
+    <ID>MaxLineLength:Lookup.kt:LookupQuery$return (listOf("/pp", subcommand) + kept + pinned + listOfNotNull(asOf?.let { "asof:$it" }, part.word?.let { "part:$it" }) + "page:$page").joinToString(" ")</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$!pages -&gt; if (more || !complete) listOf(Ui.text(tr(" … older rows are cut off", " … старые строки обрезаны"), Ui.MUTED)) else emptyList()</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$Component.text().append(Ui.text(" ")).append(verb(key.first).color(Ui.MUTED)).append(Ui.text(" ")).append(item(key.second, amount)).build()</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$Ui.hover(Ui.text(tr("lightning", "молния"), Ui.MUTED), tr("weather: a natural strike, no player", "гроза: природный удар, игрок ни при чём"))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$confidence = "fact"</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$fun</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$holdersAt(world, at.first, at.second, at.third).flatMap { ledger.holderPage(it, ts, toTs, reverse = true, limit = LATER_READ).entries }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$if</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$if (!complete) sender.sendMessage(Ui.text(tr(" … the read stopped early; these are counts of what it saw", " … чтение остановилось раньше; это сводка прочитанного"), Ui.MUTED))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$if (at != null) at.world == world &amp;&amp; inBox(at) else box == null &amp;&amp; own(it.counterparty).let { mine -&gt; mine == null || mine != own(it.holder) }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$if (line.undone) out = if (sender is Player) out.decorate(TextDecoration.STRIKETHROUGH) else out.append(Ui.text(" (${back[0]})", Ui.FAINT))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is Container -&gt; Ui.hover(Ui.text(tr("container", "контейнер"), Ui.MUTED), placeText(holder.world, holder.x, holder.y, holder.z, hide), tr("slot ${holder.slot}", "слот ${holder.slot}"))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is Container -&gt; if (hide) HolderRef("container", slot = holder.slot, place = Places.text(holder.world, holder.x, holder.y, holder.z)) else HolderRef("container", null, Ui.worldName(holder.world), holder.x, holder.y, holder.z, holder.slot)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is EntitySlot</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is PlayerEquip -&gt; Ui.hover(Ui.text(playerName(holder.uuid), Ui.WHO), tr("equipment, slot ${holder.slot}", "снаряжение, слот ${holder.slot}"))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is PlayerInv -&gt; Ui.hover(Ui.text(playerName(holder.uuid), Ui.WHO), tr("inventory, slot ${holder.slot}", "инвентарь, слот ${holder.slot}"))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$is WorldBlock -&gt; if (hide) HolderRef("block", place = Places.text(holder.world, holder.x, holder.y, holder.z)) else HolderRef("block", null, Ui.worldName(holder.world), holder.x, holder.y, holder.z)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$it.timestamp &gt;= row.timestamp &amp;&amp; (it.stateAfter == row.stateBefore || stateOf(ledger, it.stateAfter) == quiet(stateOf(ledger, row.stateBefore)))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$ledger.actorPage(user, fromTs, toTs, itemDepth, { at -&gt; (at.spot ?: at.holder.block).let { it?.world == world &amp;&amp; inBox(it) } &amp;&amp; keeps.keeps(at) }, HOLDER_STEPS)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$opens(thing.build().hoverEvent(HoverEvent.showText(hover.build())), row.payloadBefore, row.payloadAfter, change.sign == "-", rows)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$own.maxOfOrNull { read -&gt; stoppedAt(read.blocks.map { it.timestamp } + read.entities.map { it.timestamp }, read.blocks.size + read.entities.size &gt; depth || !read.complete) } ?: Long.MIN_VALUE</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$private</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$query.rollbacks -&gt; undo(event, query.dialog, Settings.hideCoordinates || query.hide || query.atWorld != null || event.elsewhere(target.world))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$return</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$return query.copy(causes = named.flatMap { it.reads }.toSet(), kinds = named.flatMap { it.kinds }.toSet(), actions = groups, steal = false)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$row.copy(action = actionOf(change.sign), confidence = source.confidence.name.lowercase(), thing = change.from, thingAfter = change.to, via = pressed?.first)</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$sender !is Player -&gt; event.text(query.hide || query.atWorld != null || event.elsewhere(target.world))?.let { Ui.text(it, Ui.FAINT) }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(Component.text().append(Ui.text("PfauProtect · ", Ui.FAINT)).append(placed).append(Ui.text(" — $why", Ui.MUTED)).build())</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(Component.text().append(Ui.text(tr("Count of ${found.size} rows: ", "Сводка, строк ${found.size}: "), Ui.FAINT)).append(where).build())</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(row(Ui.text(" $n", Ui.MUTED), Ui.hover(verb(key.first), key.first.name.lowercase()), who(key.second, Confidence.FACT)))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$tr("${row.drops.size} items fell out", "выпало предметов: ${row.drops.size}").takeIf { row.kind != EntityKind.DROPPED &amp;&amp; row.drops.isNotEmpty() }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$tr("block, before → after: ", "блок, было → стало: ") + "${stateOf(ledger, row.stateBefore)} → ${stateOf(ledger, row.stateAfter)}"</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val flow = if (into != null) null else Component.text().append(holder(from, hide)).append(Ui.text(" → ", Ui.FAINT)).append(holder(to, hide)).build()</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val pages = holders.map { ledger.holderPage(it, fromTs, toTs, reverse = true, limit = limit, keep = { entry -&gt; keeps.keeps(entry) &amp;&amp; also(entry) }, steps = HOLDER_STEPS) }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val placed = read.rows.firstOrNull { it.timestamp &lt;= entry.timestamp &amp;&amp; (it.cause == Cause.BLK_PLAYER_PLACE || it.cause == Cause.BLK_CP_PLACE) }</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val query = LookupQuery(teleports = canTeleport(sender), hide = Places.hidden(sender), rollbacks = sender is Player &amp;&amp; sender.hasPermission(ROLLBACK_PERMISSION))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val rows = blocks.get(chest.world)?.at(chest.x, chest.y, chest.z, 0, Long.MAX_VALUE, limit = PLACER_READ, reverse = true).orEmpty()</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val same = "i ${entry.cause} $who ${entry.itemFormId} ${entry.qty &gt; 0} ${slotless(entry.holder)} ${slotless(entry.counterparty)}"</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val title = if (place != null || query.players.isNotEmpty()) where else where.append(Ui.text(" · ${Ui.worldName(target.world)}", Ui.MUTED))</ID>
+    <ID>MaxLineLength:Lookup.kt:Lookups$val why = if (complete) tr("nothing recorded", "ничего не записано") else tr("nothing matched, but ", "ничего не найдено, но ") + stopped</ID>
+    <ID>MaxLineLength:Lookup.kt:Param.AT -&gt; (positionOrNull(value) ?: fail(reader, BAD_POSITION, value)).let { query.copy(at = Triple(it.x, it.y, it.z), atWorld = it.world) }</ID>
+    <ID>MaxLineLength:Lookup.kt:RowFilter$return</ID>
+    <ID>MaxLineLength:Lookup.kt:RowFilter$return about(Seen(named, { it.crossing == null &amp;&amp; row.cause in it.causes }) { player, _ -&gt; player == row.actor }, shape = row.cause == Cause.BLK_SHAPE)</ID>
+    <ID>MaxLineLength:Lookup.kt:forward != null -&gt; Ui.text(tr("page $page · older rows: page:${page + 1}", "стр. $page · старые строки: page:${page + 1}"), Ui.MUTED)</ID>
+    <ID>MaxLineLength:Lookup.kt:fun</ID>
+    <ID>MaxLineLength:Lookup.kt:if</ID>
+    <ID>MaxLineLength:Lookup.kt:if (!hide) target else target.copy(label = (target.block?.let { "${it.substringAfter(':')} at " } ?: "") + Places.text(target.world, target.x, target.y, target.z))</ID>
+    <ID>MaxLineLength:Lookup.kt:if (legend &amp;&amp; sender is Player) top.append(Ui.text(" ")).append(Ui.hover(Ui.text("[?]", Ui.WHO), *legendLines(query.hide, query.teleports, query.rollbacks)))</ID>
+    <ID>MaxLineLength:Lookup.kt:if (named != null) return LookupTarget(named.world!!, named.x, named.y, named.z, placeText(named.world, named.x, named.y, named.z, hide))</ID>
+    <ID>MaxLineLength:Lookup.kt:m.groupValues[3].takeIf { it.isNotEmpty() }?.let { LocalDate.of(it.toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }</ID>
+    <ID>MaxLineLength:Lookup.kt:query.copy(secondsBack = it.secondsBack, secondsUntil = it.secondsUntil, fromMillis = it.fromMillis, untilMillis = it.untilMillis)</ID>
+    <ID>MaxLineLength:Lookup.kt:val</ID>
+    <ID>MaxLineLength:Lookup.kt:val time = if (clock == null) null else CLOCK.matchEntire(clock)?.let { LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].ifEmpty { "0" }.toInt()) } ?: return null</ID>
+    <ID>MaxLineLength:Lookup.kt:val top = Component.text().append(Ui.hover(RULE, "PfauProtect")).append(Ui.text(" ")).append(title).append(Ui.text(" ")).append(RULE)</ID>
+    <ID>MaxLineLength:Lookup.kt:val type = if (arrows.isEmpty()) DialogType.notice(close) else DialogType.multiAction(arrows).exitAction(close).columns(arrows.size).build()</ID>
+    <ID>MaxLineLength:McpServer.kt:McpServer$if (text.length &lt;= MAX_AUDIT_ARGUMENTS) add("arguments", it) else addProperty("arguments", text.take(MAX_AUDIT_ARGUMENTS) + "...")</ID>
+    <ID>MaxLineLength:McpServer.kt:McpServer$return send(exchange, 400, error(JsonNull.INSTANCE, if (message == null) PARSE_ERROR else INVALID_REQUEST, "expected one JSON-RPC message"))</ID>
+    <ID>MaxLineLength:McpServer.kt:McpServer$val</ID>
+    <ID>MaxLineLength:McpServer.kt:McpServer$val granted = exchange.requestHeaders.getFirst("X-PfauProtect-Permissions")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()</ID>
+    <ID>MaxLineLength:McpTools.kt:McpTools$fun list</ID>
+    <ID>MaxLineLength:McpTools.kt:McpTools$val request = LookupRequest(spot?.world, spot?.x ?: 0, spot?.y ?: 0, spot?.z ?: 0, words(args, PREVIEW_WORDS), args.moment("since"), args.moment("until"))</ID>
+    <ID>MaxLineLength:McpTools.kt:McpTools$wait(api.actorActionsAs(LookupRequest(words = words(args, ACTOR_WORDS), since = args.moment("since"), until = args.moment("until")), access))</ID>
+    <ID>MaxLineLength:McpTools.kt:private val LOOKUP_WORDS = setOf("users", "time", "radius", "actions", "include", "exclude", "amount", "rolledback", "steal", "page", "limit", "all", "words")</ID>
+    <ID>MaxLineLength:McpTools.kt:runCatching { it.asJsonPrimitive.asNumber.toInt().takeIf { n -&gt; n.toDouble() == it.asDouble } }.getOrNull() ?: throw BadArguments("$key must be a whole number")</ID>
+    <ID>MaxLineLength:Metrics.kt:MetricsEndpoint$GaugeWithCallback.builder().name("pfauprotect_writer_failing").help("1 while a base's writer cannot write and holds what it was handed")</ID>
+    <ID>MaxLineLength:Metrics.kt:return Files.walk(dir).use { paths -&gt; paths.filter { Files.isRegularFile(it) }.mapToLong { runCatching { Files.size(it) }.getOrDefault(0) }.sum() }</ID>
+    <ID>MaxLineLength:MobInventories.kt:internal</ID>
+    <ID>MaxLineLength:MobItems.kt:MobItemListener$val slot = org.bukkit.inventory.EquipmentSlot.entries.firstOrNull { mob.canUseEquipmentSlot(it) &amp;&amp; gear.getItem(it) == event.item } ?: return</ID>
+    <ID>MaxLineLength:NestedItems.kt:for ((index, child) in NestedItems.contents(box)) unpack(if (named == null) Void else Nested(owner, index), containerAt(block, index), child)</ID>
+    <ID>MaxLineLength:NestedItems.kt:val held = forms.entries.filter { it.value.then &gt; 0 }.maxByOrNull { it.value.lastIn }?.key?.takeIf { index &lt; ItemContainerContents.MAX_SIZE }</ID>
+    <ID>MaxLineLength:PfauProtectApi.kt:ChatRequest$*</ID>
+    <ID>MaxLineLength:PfauProtectApi.kt:LookupPage$data</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(DEBUG_PERMISSION, "/pp debug [on|off]", "/pp debug ", "write what lookups and rollbacks read into the server log", "писать в лог сервера, что читают lookup и откат")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp chat [user: time: f: a:pvp|book|global|local]", "/pp chat ", "chat (global G, local L), commands, joins, quits, hits between players and books written", "чат (глобальный G, локальный L), команды, входы, выходы, удары между игроками и правки книг")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp l [user: time: radius: action: …]", "/pp l ", "what happened here, or around; with user: everywhere", "что было здесь или вокруг; с user: — везде")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp view [chat|dialog]", "/pp view ", "where the pages open: chat or a window", "где открываются страницы: чат или окно")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp view rows [N]", "/pp view rows ", "lines on a page, to fit your screen", "строк на странице, под свой экран")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(MCP_PERMISSION, "/pp mcp token · /pp mcp revoke", "/pp mcp token", "your own token for the MCP add-on, or revoke it", "свой токен для MCP-аддона или его отзыв")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(PURGE_PERMISSION, "/pp purge &lt;age&gt; [confirm]", "/pp purge ", "delete history older than an age", "удалить историю старше возраста")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(RECONCILE_PERMISSION, "/pp reconcile &lt;player&gt;", "/pp reconcile ", "a player's inventory against the ledger", "сверка инвентаря игрока с журналом")</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$"ledger" to MetricsEndpoint.Base(folder.resolve("ledger"), running.ledger.backlog, running.ledger.estimatedRows(), running.ledger.compactionDebt(), running.ledger.failing)</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$.</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$ChatKind.CP_COMMAND -&gt; Component.text().append(cpMark()).append(Ui.text(" " + if (asked.hide) Places.redactTeleport(line.text) else line.text, Ui.CHANGED)).build()</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$Component.text().append(Ui.text(tr("Your MCP token, shown once; any older one is revoked: ", "Твой MCP-токен, показывается один раз; старый отозван: "), Ui.MUTED))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$Confidence.INFERRED -&gt; Ui.hover(Ui.text("${nameOrId(line.player)}?", Ui.WHO), tr("worked out, not seen", "вычислено, не видели напрямую"))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$MetricsEndpoint.Base(folder.resolve("blocks").resolve(uid.toString()), log.backlog, log.estimatedRows(), log.compactionDebt(), log.failing)</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$else</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$every(PLANE_MINUTES) { if (isEnabled) Metrics.checks.labelValues("planes").startTimer().use { logPass { checkPlanes(running.planes, 1, false, it) } } }</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (line.world.isNotEmpty()) out.append(Ui.place(line.world, line.x, line.y, line.z, asked.teleports, asked.hide)).append(Ui.text(" "))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (rows == null) player.persistentDataContainer.remove(ROWS_KEY) else player.persistentDataContainer.set(ROWS_KEY, PersistentDataType.INTEGER, rows)</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (run.rows &gt; 1) out.append(Ui.hover(Ui.text(" ×${run.rows}", Ui.MUTED), tr("${run.rows} in a row; #all shows each", "${run.rows} подряд; #all покажет каждое")))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$out.append(Ui.text(" ")).append(Ui.hover(Ui.text(String.format(Locale.ROOT, "%.1f", run.damage), Ui.LOST), tr("damage after armour", "урон после брони")))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$player.sendActionBar(Ui.text(if (now) tr("Pages open in a window", "Страницы открываются в окне") else tr("Pages go to chat", "Страницы идут в чат"), Ui.MUTED))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$player.teleportAsync(Location(world, at.blockX() + 0.5, at.blockY().toDouble(), at.blockZ() + 0.5, player.location.yaw, player.location.pitch))</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$private</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$val player = (source.executor as? Player)?.takeIf { it.world == source.location.world &amp;&amp; it.location.distanceSquared(source.location) &lt; 1e-6 }</ID>
+    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$}</ID>
+    <ID>MaxLineLength:Places.kt:Places$log.severe("$file is unusable (${it.message}); places are shown as '?' to viewers who may not see coordinates. Delete the file and restart to make a new key (old tokens then stop working).")</ID>
+    <ID>MaxLineLength:Places.kt:Places$log.severe("Cannot save $file (${it.message}); places are shown as '?' to viewers who may not see coordinates until it can be written.")</ID>
+    <ID>MaxLineLength:Plan.kt:RollbackReader$if (!found.complete) return tooMuch(History.BLOCK, if (blockSteps.ranOut) "block walk budget" else "block rows cap $MAX_ROLLBACK_ROWS")</ID>
+    <ID>MaxLineLength:Plan.kt:RollbackReader$originOf(log.rowsBefore(x, y, z, fromTs, ORIGIN_WALK)) { keeps.keeps(it) }?.let(::state)?.let { WorldBlock(world, x, y, z) to it }</ID>
+    <ID>MaxLineLength:Projectiles.kt:ProjectileListener$capture.intend(event.player, Intent(cause, from = from, form = encoded.form, qty = encoded.count, spot = arrow.location.toWorldBlock()))</ID>
+    <ID>MaxLineLength:Rollbacks.kt:/** The query as [sender] may read it, and the target labelled the way their heading says it: a token for someone hidden from coordinates. */</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$for</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$if (below.`is`(BlockTags.INFINIBURN_OVERWORLD) || below.`is`(BlockTags.INFINIBURN_NETHER) || below.`is`(BlockTags.INFINIBURN_END)) continue</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$if (held != null &amp;&amp; entity is BaseContainerBlockEntity &amp;&amp; entity.containerSize == held.size) held.forEachIndexed(entity::setItem)</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$if (plan.refills.isNotEmpty()) contentsAfter(level, spots[i], plan, decisions[i], shown[spots[i]])?.let { tally.contents[plan.at.copy(world = world)] = it }</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$listOf(EntityChange(plan.at.x, plan.at.y, plan.at.z, kind, Cause.ROLLBACK, plan.type, plan.uuid, actor = actor, before = before, after = after))</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$owned(level, pos) &amp;&amp; (pos.x shr 4 == chunk.chunkX &amp;&amp; pos.z shr 4 == chunk.chunkZ || WorldBlock(world, pos.x, pos.y, pos.z) !in planned)</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$putBack(copy, refill.at.slot, refill.made?.stack ?: codec.decode(refill.form, 1, refill.damage), refill.qty) { codec.encode(it).form.contentEquals(refill.form) }</ID>
+    <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$val seated = listOfNotNull(entity.vehicle?.let { entity.uniqueId to it.uniqueId }) + entity.passengers.map { it.uniqueId to entity.uniqueId }</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Progress$player.sendActionBar(Ui.text(tr("Rollback: $percent% ($done/$chunks chunks)", "Откат: $percent% ($done/$chunks чанков)"), Ui.CHANGED))</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks$"Rollback refused: a running clock could not file the moves it held back in time, and the journal would be read a move behind; try again."</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks$Debug.log { " positions the players touched: ${touched?.mapValues { it.value.size } ?: "more than $MAX_ROLLBACK_ROWS rows, refused"}" }</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks$LookupTarget(world, event.x, event.y, event.z, "event ${event.id} at ${placeText(world, event.x, event.y, event.z, query.hide)}")</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks$dispatch(sender, plans, where, apply, release, rows = rowsOf(query, target), leftBefore = leftBefore, since = from, began = began, done = done, hands = hands)</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks$if (null in read) listOf(Refused("those players did more in that window than one rollback reads; narrow the time")) else emptyList()</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$.</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$for</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$if (apply) confiscations.restore(death.uuid, back, actor, sender, fallen.births().values.flatten(), fallen.slots(), death.timestamp)</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$if (counts.isNotEmpty()) sender.sendMessage(Component.text().append(Ui.text(" $label: ", Ui.MUTED)).append(Ui.text(counts)).build())</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$if (total.skipped &gt; 0) sender.say(" stopped by /pp cancel: ${total.skipped} positions in chunks it had not reached are left as they were.")</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$sender.say(" /pp apply within $minutes minutes runs it, /pp cancel drops it${if (rows == null) "" else "; /pp lookup with the same words shows the rows"}.")</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$sender.sayNamed(" ${if (apply) "giving back" else "would give back"} to $victim what they lost: ${confiscations.describe(back, Places.hidden(sender))}")</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$sender.sayNamed(" ${if (apply) "giving back" else "would give back"} to $who what they lost: ${confiscations.describe(merged(back.flatMap { it.owed }), Places.hidden(sender))}")</ID>
+    <ID>MaxLineLength:Rollbacks.kt:Rollbacks.Run$sender.sendMessage(Component.text().append(Ui.text("PfauProtect · ", Ui.FAINT)).append(Ui.text("$title: ")).append(Ui.text(Texts.translate(where), Ui.MUTED)).build())</ID>
+    <ID>MaxLineLength:Rollbacks.kt:else -&gt; listOf(Transfer(Cause.ROLLBACK, Void, Void, given.marker!!, null, 1, difference.timestamp, actor = actor, reverts = given.postings))</ID>
+    <ID>MaxLineLength:Rollbacks.kt:internal</ID>
+    <ID>MaxLineLength:Settings.kt:Settings$if (config.contains("chat.hidden-commands")) hiddenCommands = config.getStringList("chat.hidden-commands").map { it.lowercase() }.toSet()</ID>
+    <ID>MaxLineLength:Settings.kt:Settings$val secret = (System.getenv("PFAUPROTECT_MCP_SECRET")?.takeIf { it.isNotBlank() } ?: config.getString("mcp.gateway-secret", "")!!).trim()</ID>
+    <ID>MaxLineLength:Storage.kt:ChunkTime$Zcode.decode(index.copyOfRange(scopeSize, scopeSize + Zcode.CHUNK_PREFIX_SIZE) + index.copyOfRange(index.size - POSITION_REST, index.size))</ID>
+    <ID>MaxLineLength:Storage.kt:OwedItem$class</ID>
+    <ID>MaxLineLength:Storage.kt:RocksItemLog$if (entry.cause !in IMPORTED_MOVES) held.merge(Triple(entry.holder, entry.itemFormId, entry.damage), entry.qty, Int::plus)</ID>
+    <ID>MaxLineLength:Storage.kt:WriterProgress$LOGGER.log(Level.INFO, "$writer writer writes again after $minutes min, ${dropped.get() - droppedBefore} $unit were dropped meanwhile")</ID>
+    <ID>MaxLineLength:Storage.kt:WriterProgress$LOGGER.log(Level.WARNING, "$writer writer is $behind $unit behind, the most it holds, and drops what comes: $total dropped so far")</ID>
+    <ID>MaxLineLength:Storage.kt:WriterProgress$throw IllegalStateException("$writer writer cannot write since ${Instant.ofEpochMilli(failingSince)}, $backlog $unit are unwritten", it)</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$" окно может быть короче, чем нужно: позиций, которые на начало окна стояли так, как их оставил тот же игрок, и вернутся к этому: $1; больший time: возьмёт дальше."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$"Откат отклонён: работающие часы не успели дописать отложенные ходы, и журнал прочитался бы с отставанием на ход; попробуй ещё раз."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$"Откат отклонён: строк в этом окне, которые эта сборка не смогла прочитать: $1; откат по части истории вернул бы место лишь отчасти, ничего не сделано."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$"Очистка удалит строк: предметов $1, блоков $2, сущностей $3, чата $4; запишет начальных остатков: $5. /pp purge $6 confirm запустит её."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" (\\S+) held only (\\d+) of (\\d+) (\\S+); the rest is beyond reach\\.") to " у $1 было только $2 из $3 $4; остальное недосягаемо."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" (\\d+) positions were touched too recently; 'verify recent' judges them too\\.") to " позиций, тронутых слишком недавно: $1; их проверяет и 'verify recent'."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" (\\d+) slot postings found no room or nothing left to take out\\.") to " слотов без места или без того, что можно забрать: $1."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" /pp apply within (\\d+) minutes runs it, /pp cancel drops it(.*)\\.") to " /pp apply в течение $1 мин применит, /pp cancel сбросит$2."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" gap in (\\S+) at ($PLACE): (\\S+) stands there, the item plane holds (-?\\d+) confirmed and (-?\\d+) inferred") to " разрыв в $1 на $2: стоит $3, в плоскости предметов подтверждённых $4 и выведенных $5"</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" gave back (\\d+) (\\S+) to (\\S+); (\\d+) more at their next join\\.") to " возвращено $1 $2 игроку $3; ещё $4 при следующем входе."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" registry (\\S+) has handed out (\\d+) of its (\\d+) numbers and reuses none of them: a wider field has to be in place before the last one is gone")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" right-click a container it gives back to, to see what it would hold\\.") to " ПКМ по контейнеру, в который откат возвращает предметы, покажет, что в нём будет."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" stopped on the round limit; run it again to cover the rest\\.") to " остановлено на пределе раундов; запусти ещё раз, чтобы пройти остальное."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" the window may be shorter than a full rollback needs: (\\d+) of these positions stood as the same player had left them when it opened, and go back to that; a longer time: reaches further\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" took back (\\d+) (\\S+) from the container at (.*) it was put into\\.") to " изъято $1 $2 из контейнера $3, куда их положили."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r(" you see the blocks as they would stand; nothing changes before /pp apply\\.") to " вы видите блоки такими, какими они станут; до /pp apply в мире ничего не меняется."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("'(.*)' is not a radius, expected 0 to (\\d+) blocks or 'global'") to "'$1' — не радиус; ожидается от 0 до $2 блоков или 'global'"</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("'(.*)' is not a time, expected 1h, 2h-1h, 14:00, 03\\.11 or 03\\.11_14:00-03\\.11_18:00") to "'$1' – не время; ожидается 1h, 2h-1h, 14:00, 03.11 или 03.11_14:00-03.11_18:00"</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("'(.*)' is not an event, click a lookup line to fill one in") to "'$1' — не событие; нажми на строку поиска, чтобы подставить его"</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("'(.*)': a theft is worked out for each withdrawal, so exclude:steal is not taken; use exclude:withdraw instead") to "'$1': кражу вычисляют для каждого изъятия отдельно, поэтому exclude:steal не принимается; вместо него exclude:withdraw"</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("A purge would delete (\\d+) item rows, (\\d+) block rows, (\\d+) entity rows, (\\d+) chat lines; (\\d+) opening balances to write\\. /pp purge (\\S+) confirm runs it\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("A rollback needs radius: the blocks around you it covers, or user: for all they did\\.") to "Откату нужен radius: сколько блоков вокруг тебя он охватывает, или user: — тогда всё, что сделал игрок."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("A rollback needs time: how far back to undo, for example time:1h\\.") to "Откату нужно time: насколько назад отменять, например time:1h."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("An import is already running; /pp import status tells how far it got\\.") to "Импорт уже идёт; '/pp import status' покажет, докуда он дошёл."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Another rollback is still running; apply again once it has reported\\.") to "Другой откат ещё идёт; примени снова, когда он отчитается."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Anything held before the ledger was opened differs by exactly that much for ever; a difference that stays put is that constant rather than a leak\\.") to "Всё, что было до открытия журнала, навсегда расходится ровно на эту величину; неизменная разница — это она, а не утечка."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Debug is on: lookups and rollbacks write what they read into the server log, under \\[debug\\], until /pp debug off or a restart\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Import refused: say copy for a copy of the file, live for the file CoreProtect writes\\.") to "Импорт отклонён: укажи 'copy' для копии файла или 'live' для файла, в который пишет CoreProtect."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Import refused: this journal begins at (\\S+); until may not be later\\.") to "Импорт отклонён: этот журнал начинается в $1; 'until' не может быть позже."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Import refused: until is a moment such as 2026-10-14T06:00:00Z\\.") to "Импорт отклонён: 'until' – это момент, например 2026-10-14T06:00:00Z."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Importing CoreProtect history older than (\\S+) from (.+); /pp import status tells how far it got\\.") to "Импортирую историю CoreProtect старше $1 из $2; '/pp import status' покажет, докуда дошло."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Nothing to apply: preview a rollback with /pp rollback first\\.") to "Нечего применять: сначала предпросмотр через /pp rollback."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Purge refused: give an age of at least a day, for example 90d\\.") to "Очистка отклонена: укажи возраст не меньше дня, например 90d."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Rollback refused: (\\d+) positions changed in that window, more than the (\\d+) one rollback may write; narrow the radius or the time\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Rollback refused: (\\d+) rows in that window could not be read by this build, and a rollback over part of the history would put back part of the place; nothing was done\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Rollback refused: a running clock could not file the moves it held back in time, and the journal would be read a move behind; try again\\.")</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Running both self-checks to the end; this reads the whole journal\\.") to "Запускаю обе самопроверки до конца; это читает весь журнал."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Taking back what the rollback gave back failed; the server log has the details\\.") to "Изъятие возвращённого откатом не удалось; подробности в логе сервера."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("That answer is not your last inspection: click the block again\\.") to "Это не последний ответ инспектора: кликни по блоку ещё раз."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("The import stops after the page it is on; running it again goes on from there\\.") to "Импорт остановится после текущей страницы; повторный запуск продолжит с этого места."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Transaction invariant: (\\d+) entries, (\\d+) gaps, (\\d+) unreadable\\.") to "Инвариант транзакций: записей $1, разрывов $2, нечитаемых $3."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("Two planes: (\\d+) positions compared, (\\d+) gaps, (\\d+) overdrawn, (\\d+) the block plane never recorded, (\\d+) too recent to judge, (\\d+) unreadable\\.") to "Две плоскости: сравнено позиций $1, разрывов $2, перерасходов $3, не записано плоскостью блоков $4, слишком свежих $5, нечитаемых $6."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("action:inventory and action:item roll back what crossed the hands of the players user: names, wherever they were: give user:, and no radius:, event: or other action:\\.") to "action:inventory и action:item откатывают то, что прошло через руки игроков из user:, где бы они ни были: укажи user:, без radius:, event: и других action:."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("action:steal is worked out for a lookup only; roll back action:withdraw instead\\.") to "action:steal вычисляется только для поиска; для отката укажи action:withdraw."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("amount: narrows a lookup to item rows; a rollback does not take it\\.") to "amount: сужает поиск до строк предметов; откат его не принимает."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("player: reads what a player carries and has no place to roll back; use user:\\.") to "player: читает то, что игрок несёт, и откатывать там нечего; используй user:."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("radius:global undoes what named players did; give user: as well\\.") to "radius:global отменяет сделанное названными игроками; укажи и user:."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("rolledback: narrows what a lookup shows; a rollback does not take it\\.") to "rolledback: сужает только то, что показывает поиск; откат его не принимает."</ID>
+    <ID>MaxLineLength:Texts.kt:Texts$r("those players did more in that window than one rollback reads; narrow the time") to "эти игроки сделали за окно больше, чем читает один откат; сузь время"</ID>
+    <ID>MaxLineLength:Ui.kt:Ui$fun entity: Component</ID>
+    <ID>MaxLineLength:Ui.kt:Ui$return hover(text("$n${tr(unit.en, unit.short)}", MUTED), tr("$n ${unit.en(n)} ago", "${unit.ru(n)} назад"), DATE.format(Instant.ofEpochMilli(at)))</ID>
+    <ID>MaxLineLength:Ui.kt:Ui$val mark = teleport(text("⌖", MUTED), go, where, *if (hide) arrayOf(tr("Shift+click: paste the code into chat", "Shift+клик — вставить код в чат")) else emptyArray())</ID>
+    <ID>MaxLineLength:Ui.kt:Ui.AgoUnit$private enum</ID>
+    <ID>MemberNameEqualsClassName:Attribution.kt:Notes$private val notes = ConcurrentHashMap&lt;K, V&gt;()</ID>
+    <ID>NestedBlockDepth:BlockStore.kt:BlockLog$private fun writeBatch</ID>
+    <ID>NestedBlockDepth:Lookup.kt:private fun endOrNull: End?</ID>
+    <ID>NestedBlockDepth:Storage.kt:RocksItemLog$private fun writeAll</ID>
+    <ID>NestedBlockDepth:Storage.kt:internal fun &lt;T&gt; RocksDB.newestInBox: BoxPage&lt;T&gt;</ID>
+    <ID>NestedBlockDepth:Storage.kt:internal fun storedSchema: Long?</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ fromPile(pile, it, actor, sender, gone, taken) }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ it.actor }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ it.qty &lt; 0 }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ it.qty &gt; 0 }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ pile.itemStack = it }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:Confiscations${ trails.getValue(it) }</ID>
+    <ID>NoNameShadowing:Confiscation.kt:{ it.taker is Lying }</ID>
+    <ID>NoNameShadowing:ContainerCapture.kt:ContainerCaptureListener${ !filed(Nested(it, 0), at) }</ID>
+    <ID>NoNameShadowing:Ghosts.kt:Ghosts${ it.at }</ID>
+    <ID>NoNameShadowing:ItemForms.kt:ItemFormCodec${ builder.remove(it) }</ID>
+    <ID>NoNameShadowing:MobInventories.kt:{ it &gt; 0 }</ID>
+    <ID>NoNameShadowing:PfauProtectPlugin.kt:PfauProtectPlugin$text</ID>
+    <ID>NoNameShadowing:PfauProtectPlugin.kt:PfauProtectPlugin${ checkLedger(ledger, 1, it) }</ID>
+    <ID>NoNameShadowing:PfauProtectPlugin.kt:PfauProtectPlugin${ checkPlanes(running.planes, 1, false, it) }</ID>
+    <ID>NoNameShadowing:Plan.kt:RollbackReader${ Triple(it.x, it.y, it.z) }</ID>
+    <ID>NoNameShadowing:Plan.kt:RollbackReader${ it.spot }</ID>
+    <ID>ReturnCount:Access.kt:internal fun allowed: Boolean?</ID>
+    <ID>ReturnCount:Api.kt:Api$override fun previewStatus: PreviewResult</ID>
+    <ID>ReturnCount:Attribution.kt:Attribution$fun carriedTo: Attributed?</ID>
+    <ID>ReturnCount:Attribution.kt:Attribution$fun placerOrJournal: Attributed?</ID>
+    <ID>ReturnCount:Attribution.kt:Attribution$fun planterAt: Attributed?</ID>
+    <ID>ReturnCount:BlockCapture.kt:internal fun brokenAfter: NmsBlockState</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$@EventHandler(priority = EventPriority.MONITOR) fun onEntityRemove</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onEntityChangeBlock</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onIgnite</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onPhysics</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$internal fun released: List&lt;Transfer&gt;</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun behindChange: Attributed?</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun fell</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun file</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun piston</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun pouredBy: Attributed?</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun watchShapes</ID>
+    <ID>ReturnCount:BlockDestruction.kt:BlockDestructionListener$private fun whoSetOff: Attributed?</ID>
+    <ID>ReturnCount:BlockDestruction.kt:ReadBacks$fun claim: Boolean</ID>
+    <ID>ReturnCount:BlockMechanisms.kt:BlockMechanismListener$@EventHandler(priority = EventPriority.MONITOR) fun onCompost</ID>
+    <ID>ReturnCount:BlockMechanisms.kt:BlockMechanismListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDispense</ID>
+    <ID>ReturnCount:BlockMechanisms.kt:BlockMechanismListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onFurnaceBurn</ID>
+    <ID>ReturnCount:BlockMechanisms.kt:BlockMechanismListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onSpawn</ID>
+    <ID>ReturnCount:BlockMechanisms.kt:BlockMechanismListener$private fun smelted</ID>
+    <ID>ReturnCount:BlockStore.kt:BlockLog$fun submit: Boolean</ID>
+    <ID>ReturnCount:CommandBrackets.kt:CommandBrackets.Bracketed$override fun run: Int</ID>
+    <ID>ReturnCount:Commands.kt:internal fun commandWords: List&lt;String&gt;</ID>
+    <ID>ReturnCount:Confiscation.kt:Confiscations$private fun drainBox: Int</ID>
+    <ID>ReturnCount:ContainerCapture.kt:ContainerCaptureListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onBlockPlace</ID>
+    <ID>ReturnCount:ContainerCapture.kt:ContainerCaptureListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDropItem</ID>
+    <ID>ReturnCount:ContainerCapture.kt:ContainerCaptureListener$private fun topHolders: ((Int) -&gt; Holder)?</ID>
+    <ID>ReturnCount:ContainerCapture.kt:internal fun containerHolders: ((Int) -&gt; Holder)?</ID>
+    <ID>ReturnCount:CopperGolems.kt:CopperGolemListener$@EventHandler(priority = EventPriority.MONITOR) fun onHand</ID>
+    <ID>ReturnCount:CoreProtectSource.kt:CoreProtectSource$fun skipFrom: Long?</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR) fun onRemoveFromWorld</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onDeath</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onHurt</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onPlayerHit</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onResurrect</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onSpawn</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onWornThrough</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$private fun byEntity: Culprit</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$private fun culpritOf: Culprit</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$private fun handled</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$private fun led</ID>
+    <ID>ReturnCount:EntityCapture.kt:EntityCapture$private fun removed</ID>
+    <ID>ReturnCount:Holders.kt:HolderListener$private fun poweredChain: List&lt;Block&gt;?</ID>
+    <ID>ReturnCount:Inspector.kt:Inspector$@EventHandler(priority = EventPriority.LOWEST) fun onInteract</ID>
+    <ID>ReturnCount:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR) fun onUse</ID>
+    <ID>ReturnCount:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onUseOnEntity</ID>
+    <ID>ReturnCount:Lookup.kt:EventRef.Companion$fun parse: EventRef?</ID>
+    <ID>ReturnCount:Lookup.kt:LookupArgument$override fun &lt;S : Any&gt; listSuggestions: CompletableFuture&lt;Suggestions&gt;</ID>
+    <ID>ReturnCount:Lookup.kt:Lookups$internal fun find: Found</ID>
+    <ID>ReturnCount:Lookup.kt:Lookups$private fun byUsers: Found</ID>
+    <ID>ReturnCount:Lookup.kt:Lookups$private fun stolen: Boolean</ID>
+    <ID>ReturnCount:Lookup.kt:RowFilter$fun keeps: Boolean</ID>
+    <ID>ReturnCount:Lookup.kt:fun LookupQuery.targetOr: LookupTarget</ID>
+    <ID>ReturnCount:Lookup.kt:internal fun crosses: Boolean</ID>
+    <ID>ReturnCount:Lookup.kt:internal fun spanOrNull: Pair&lt;Long, Long?&gt;?</ID>
+    <ID>ReturnCount:Lookup.kt:internal fun timeSpanOrNull: TimeSpan?</ID>
+    <ID>ReturnCount:Lookup.kt:private fun endOrNull: End?</ID>
+    <ID>ReturnCount:McpServer.kt:McpServer$private fun handle</ID>
+    <ID>ReturnCount:McpTools.kt:McpTools$private fun spotOf: Place?</ID>
+    <ID>ReturnCount:MechanismCapture.kt:MechanismCaptureListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onPickup</ID>
+    <ID>ReturnCount:MechanismCapture.kt:Placement$private fun capacity: Int</ID>
+    <ID>ReturnCount:MobInventories.kt:MobInventories$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onPickup</ID>
+    <ID>ReturnCount:MobItems.kt:MobItemListener$@EventHandler(priority = EventPriority.MONITOR) fun onRemove</ID>
+    <ID>ReturnCount:MobItems.kt:MobItemListener$private fun summoned</ID>
+    <ID>ReturnCount:MobItems.kt:internal fun claimHeld: Int?</ID>
+    <ID>ReturnCount:NestedItems.kt:NestedItems$fun contents: List&lt;Pair&lt;Int, ItemStack&gt;&gt;</ID>
+    <ID>ReturnCount:NestedItems.kt:internal fun withContents: Made</ID>
+    <ID>ReturnCount:PfauProtectPlugin.kt:PfauProtectPlugin$private fun teleportToPlayer: Int</ID>
+    <ID>ReturnCount:Plan.kt:Collected$fun keeps: Boolean</ID>
+    <ID>ReturnCount:Plan.kt:RollbackReader$fun touchedBy: Map&lt;UUID, Set&lt;WorldBlock&gt;&gt;?</ID>
+    <ID>ReturnCount:Plan.kt:RollbackReader$internal fun around: Reading</ID>
+    <ID>ReturnCount:Plan.kt:RollbackReader$internal fun at: Reading</ID>
+    <ID>ReturnCount:Plan.kt:RollbackReader$private fun plan: Reading</ID>
+    <ID>ReturnCount:Plan.kt:internal fun originOf: Int?</ID>
+    <ID>ReturnCount:Plan.kt:internal fun quiet: String</ID>
+    <ID>ReturnCount:PlaneSync.kt:PlaneSync$private fun settle: Outcome</ID>
+    <ID>ReturnCount:Projectiles.kt:ProjectileListener$@EventHandler(priority = EventPriority.MONITOR) fun onRemove</ID>
+    <ID>ReturnCount:Projectiles.kt:ProjectileListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onShoot</ID>
+    <ID>ReturnCount:Redstone.kt:RedstoneListener$@EventHandler(priority = EventPriority.MONITOR) fun onRedstone</ID>
+    <ID>ReturnCount:Redstone.kt:RedstoneListener$private fun behindSwitch: Behind</ID>
+    <ID>ReturnCount:Redstone.kt:RedstoneListener$private fun trapOf: Attributed?</ID>
+    <ID>ReturnCount:Redstone.kt:internal fun behind: Attributed?</ID>
+    <ID>ReturnCount:Redstone.kt:private fun found: Attributed?</ID>
+    <ID>ReturnCount:Redstone.kt:private fun readable: Block?</ID>
+    <ID>ReturnCount:Registry.kt:Registries$@Synchronized private fun assign: Int</ID>
+    <ID>ReturnCount:RollbackSlot.kt:RollbackSlot$fun take: Taking</ID>
+    <ID>ReturnCount:Rollbacks.kt:ChunkRollback$private fun asItWas: Boolean</ID>
+    <ID>ReturnCount:Rollbacks.kt:ChunkRollback$private fun entity</ID>
+    <ID>ReturnCount:Rollbacks.kt:ChunkRollback$private fun flowFrom: Pair&lt;Map&lt;BlockPos, BlockState&gt;, Boolean&gt;</ID>
+    <ID>ReturnCount:Rollbacks.kt:ChunkRollback$private fun revert</ID>
+    <ID>ReturnCount:Storage.kt:ChunkWalk$fun settle: Boolean</ID>
+    <ID>ReturnCount:Storage.kt:RocksItemLog$fun regionPage: EntryPage</ID>
+    <ID>ReturnCount:Storage.kt:RocksItemLog$private fun gapOf: String?</ID>
+    <ID>ReturnCount:Storage.kt:RocksItemLog$private fun note: ByteArray?</ID>
+    <ID>ReturnCount:Storage.kt:RocksItemLog.InternTable$fun idOf: Long</ID>
+    <ID>ReturnCount:Storage.kt:internal fun &lt;T&gt; RocksDB.newestInBox: BoxPage&lt;T&gt;</ID>
+    <ID>ReturnCount:Ui.kt:Ui$fun coordinates: Component</ID>
+    <ID>ReturnCount:Ui.kt:Ui$private fun place: Component</ID>
+    <ID>ReturnCount:WorldItems.kt:WorldItemListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onPickup</ID>
+    <ID>ReturnCount:WorldItems.kt:WorldItemListener$private fun blaster: UUID?</ID>
+    <ID>ReturnCount:WorldItems.kt:WorldItemListener$private fun nameBox</ID>
+    <ID>SpreadOperator:Lookup.kt:(Ui.text("[?]", Ui.WHO), *legendLines(query.hide, query.teleports, query.rollbacks))</ID>
+    <ID>SpreadOperator:Lookup.kt:Lookups$(if (gained) "+" else "-", entry.cause, *inPlace, worded = worded)</ID>
+    <ID>SpreadOperator:Lookup.kt:Lookups$(out, *back)</ID>
+    <ID>SpreadOperator:Lookup.kt:Lookups$(out, *back, tr("${run.rows} in a row; #all shows each", "${run.rows} подряд; #all покажет каждое"))</ID>
+    <ID>SpreadOperator:Lookup.kt:Lookups$(subject, *details.toTypedArray())</ID>
+    <ID>SpreadOperator:PfauProtectPlugin.kt:PfauProtectPlugin$(Ui.text(numbers, Ui.CHANGED), *pages.toTypedArray())</ID>
+    <ID>SpreadOperator:Ui.kt:Ui$( label, *if (hide) arrayOf(tr("Place code: the coordinates are hidden", "Код места: координаты скрыты")) else emptyArray(), tr("Click to copy", "Клик — скопировать"), )</ID>
+    <ID>SpreadOperator:Ui.kt:Ui$(text("⌖", MUTED), go, where, *if (hide) arrayOf(tr("Shift+click: paste the code into chat", "Shift+клик — вставить код в чат")) else emptyArray())</ID>
+    <ID>ThrowsCount:Lookup.kt:fun parseLookupQuery: LookupQuery</ID>
+    <ID>ThrowsCount:McpTools.kt:McpTools$private fun spotOf: Place?</ID>
+    <ID>TooGenericExceptionCaught:BlockStore.kt:BlockLog$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:BlockStore.kt:BlockLog$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Codec.kt:failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:Confiscation.kt:Confiscations$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:ContainerCapture.kt:ContainerCaptureListener$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:CoreProtectImport.kt:CoreProtectImport$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Lookup.kt:failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:McpServer.kt:McpServer$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:McpServer.kt:McpServer$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Metrics.kt:MetricsEndpoint$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:PfauProtectPlugin.kt:PfauProtectPlugin$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Rollbacks.kt:ChunkHold$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Rollbacks.kt:ChunkRollback$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:Rollbacks.kt:Rollbacks$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Rollbacks.kt:Rollbacks.Run$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Storage.kt:RocksItemLog$failure: Exception</ID>
+    <ID>TooGenericExceptionCaught:Storage.kt:RocksItemLog$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Storage.kt:WriterProgress$failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Storage.kt:failure: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Tokens.kt:Tokens$failure: Exception</ID>
+    <ID>TooManyFunctions:Api.kt:Api : PfauProtectApi</ID>
+    <ID>TooManyFunctions:Attribution.kt:Attribution</ID>
+    <ID>TooManyFunctions:BlockCapture.kt:io.pfaumc.pfauprotect.capture.block.BlockCapture.kt</ID>
+    <ID>TooManyFunctions:BlockDestruction.kt:BlockDestructionListener : Listener</ID>
+    <ID>TooManyFunctions:BlockDestruction.kt:io.pfaumc.pfauprotect.capture.block.BlockDestruction.kt</ID>
+    <ID>TooManyFunctions:BlockMechanisms.kt:BlockMechanismListener : Listener</ID>
+    <ID>TooManyFunctions:BlockMechanisms.kt:SpawnOrigins</ID>
+    <ID>TooManyFunctions:BlockStore.kt:BlockLog : AutoCloseable</ID>
+    <ID>TooManyFunctions:Codec.kt:EntryCodec</ID>
+    <ID>TooManyFunctions:Confiscation.kt:Confiscations : Listener</ID>
+    <ID>TooManyFunctions:Confiscation.kt:io.pfaumc.pfauprotect.rollback.Confiscation.kt</ID>
+    <ID>TooManyFunctions:ContainerCapture.kt:ContainerCaptureListener : Listener</ID>
+    <ID>TooManyFunctions:ContainerCapture.kt:io.pfaumc.pfauprotect.capture.item.ContainerCapture.kt</ID>
+    <ID>TooManyFunctions:CoreProtectImport.kt:CoreProtectImport</ID>
+    <ID>TooManyFunctions:EntityCapture.kt:EntityCapture : Listener</ID>
+    <ID>TooManyFunctions:Holders.kt:HolderListener : Listener</ID>
+    <ID>TooManyFunctions:Inspector.kt:Inspector : Listener</ID>
+    <ID>TooManyFunctions:Lookup.kt:Lookups</ID>
+    <ID>TooManyFunctions:Lookup.kt:io.pfaumc.pfauprotect.command.Lookup.kt</ID>
+    <ID>TooManyFunctions:McpServer.kt:McpServer : AutoCloseable</ID>
+    <ID>TooManyFunctions:MobInventories.kt:MobInventories : Listener</ID>
+    <ID>TooManyFunctions:MobItems.kt:MobItemListener : Listener</ID>
+    <ID>TooManyFunctions:MobItems.kt:io.pfaumc.pfauprotect.capture.item.MobItems.kt</ID>
+    <ID>TooManyFunctions:PfauProtectPlugin.kt:PfauProtectPlugin : JavaPlugin</ID>
+    <ID>TooManyFunctions:Places.kt:Places</ID>
+    <ID>TooManyFunctions:Plan.kt:RollbackReader</ID>
+    <ID>TooManyFunctions:Plan.kt:io.pfaumc.pfauprotect.rollback.Plan.kt</ID>
+    <ID>TooManyFunctions:Redstone.kt:RedstoneListener : Listener</ID>
+    <ID>TooManyFunctions:Redstone.kt:io.pfaumc.pfauprotect.attribution.Redstone.kt</ID>
+    <ID>TooManyFunctions:Registry.kt:Registries : IdResolverIdLookup</ID>
+    <ID>TooManyFunctions:Rollbacks.kt:ChunkRollback</ID>
+    <ID>TooManyFunctions:Rollbacks.kt:Rollbacks</ID>
+    <ID>TooManyFunctions:Rollbacks.kt:io.pfaumc.pfauprotect.rollback.Rollbacks.kt</ID>
+    <ID>TooManyFunctions:Storage.kt:RocksItemLog : AutoCloseableRegistryStorePlacedForms</ID>
+    <ID>TooManyFunctions:Storage.kt:io.pfaumc.pfauprotect.storage.Storage.kt</ID>
+    <ID>TooManyFunctions:Ui.kt:Ui</ID>
+    <ID>UnnecessaryNotNullOperator:BlockMechanisms.kt:now!!</ID>
+    <ID>UnnecessarySafeCall:BlockDestruction.kt:BlockDestructionListener$(block.world as CraftWorld).handle.currentWorldData?.captureBlockStates</ID>
+    <ID>UnsafeCallOnNullableType:Attribution.kt:Confidence.byId(confidence.toInt())!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockCapture.kt:Material.matchMaterial(it)!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockMechanisms.kt:SpawnOrigins$it.at!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockMechanisms.kt:SpawnOrigins$it.made!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockMechanisms.kt:SpawnOrigins$it.until!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockMechanisms.kt:SpawnOrigins$note.at!!</ID>
+    <ID>UnsafeCallOnNullableType:BlockStore.kt:BlockLog$seen.merge(Triple(change.x, change.y, change.z), 0) { old, _ -&gt; old + 1 }!!</ID>
+    <ID>UnsafeCallOnNullableType:ChatCapture.kt:ChatCapture$note!!</ID>
+    <ID>UnsafeCallOnNullableType:CopperGolems.kt:CopperGolemListener$before!!</ID>
+    <ID>UnsafeCallOnNullableType:EntityCapture.kt:theirs.get(key)!!</ID>
+    <ID>UnsafeCallOnNullableType:Intents.kt:Intents$intent.from!!</ID>
+    <ID>UnsafeCallOnNullableType:Intents.kt:Intents$intent.to!!</ID>
+    <ID>UnsafeCallOnNullableType:ItemForms.kt:ItemFormCodec$tag.get(key)!!</ID>
+    <ID>UnsafeCallOnNullableType:Lookup.kt:CLOCK.matchEntire(clock!!)!!</ID>
+    <ID>UnsafeCallOnNullableType:Lookup.kt:Lookups$refused.message!!</ID>
+    <ID>UnsafeCallOnNullableType:Lookup.kt:clock!!</ID>
+    <ID>UnsafeCallOnNullableType:Lookup.kt:named.world!!</ID>
+    <ID>UnsafeCallOnNullableType:Rollbacks.kt:ChunkRollback$plan.before!!</ID>
+    <ID>UnsafeCallOnNullableType:Rollbacks.kt:ChunkRollback$wanted.get(key)!!</ID>
+    <ID>UnsafeCallOnNullableType:Rollbacks.kt:Rollbacks$radius!!</ID>
+    <ID>UnsafeCallOnNullableType:Rollbacks.kt:Rollbacks$unknown.message!!</ID>
+    <ID>UnsafeCallOnNullableType:Rollbacks.kt:given.marker!!</ID>
+    <ID>UnsafeCallOnNullableType:Settings.kt:Settings$config.getString("language", language)!!</ID>
+    <ID>UnsafeCallOnNullableType:Settings.kt:Settings$config.getString("mcp.address", mcpAddress)!!</ID>
+    <ID>UnsafeCallOnNullableType:Settings.kt:Settings$config.getString("mcp.gateway-secret", "")!!</ID>
+    <ID>UnsafeCallOnNullableType:Settings.kt:Settings$config.getString("metrics.address", metricsAddress)!!</ID>
+    <ID>UnsafeCallOnNullableType:Settings.kt:Settings$config.getString("server-name", serverName)!!</ID>
+    <ID>UnsafeCallOnNullableType:Storage.kt:RocksItemLog$form(key.second)!!</ID>
+    <ID>UnsafeCallOnNullableType:Storage.kt:RocksItemLog$transactionEntries(entry, Int.MAX_VALUE)!!</ID>
+    <ID>UnsafeCallOnNullableType:Ui.kt:Ui$world!!</ID>
+    <ID>UnusedPrivateProperty:Places.kt:Places$private const val TAG_BITS = 16</ID>
+    <ID>UnusedVariable:Redstone.kt:step</ID>
+    <ID>UnusedVariable:Storage.kt:RocksItemLog$step</ID>
+    <ID>UseCheckOrError:Registry.kt:Registries$throw IllegalStateException("registry $ns is full: $used ids used, max ${ns.maxId}")</ID>
+    <ID>UseCheckOrError:Registry.kt:Registries$throw IllegalStateException("registry $ns is full: id $id exceeds max ${ns.maxId}, size $used")</ID>
+    <ID>UseOrEmpty:BlockDestruction.kt:BlockDestructionListener$it?.name ?: ""</ID>
+    <ID>UseOrEmpty:BlockDestruction.kt:BlockDestructionListener$state.spawnedType?.name ?: ""</ID>
+    <ID>UseOrEmpty:BlockMechanisms.kt:SpawnOrigins$witnessed.remove(tag)?.items?.toList() ?: emptyList()</ID>
+    <ID>UseOrEmpty:Contents.kt:ItemSprites$ItemSprites::class.java.getResourceAsStream("/item-sprites.txt")?.bufferedReader()?.use { it.readText() } ?: ""</ID>
+    <ID>UseOrEmpty:Debug.kt:Debug$request.get()?.let { " #$it" } ?: ""</ID>
+    <ID>UseOrEmpty:Lookup.kt:query.causes ?: emptySet()</ID>
+    <ID>UseOrEmpty:Lookup.kt:target.block?.let { "${it.substringAfter(':')} at " } ?: ""</ID>
+    <ID>UseOrEmpty:Redstone.kt:RedstoneListener$behind.distance?.let { " " + String.format(Locale.ROOT, "%.1f", it) } ?: ""</ID>
+    <ID>VariableNaming:Lookup.kt:Lookups$private val PLAYER_TYPE = "minecraft:player"</ID>
+    <ID>WildcardImport:Verbs.kt:import io.pfaumc.pfauprotect.model.Cause.*</ID>
+  </CurrentIssues>
+</SmellBaseline>

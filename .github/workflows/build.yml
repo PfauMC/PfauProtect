@@ -20,6 +20,8 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      # Type-resolved detekt (plain `detekt` skips ForbiddenMethodCall); the architecture test runs inside `build`.
+      - run: ./gradlew detektMain detektTest ktlintCheck
       - run: ./gradlew build
       # pfaumc-infra takes the jar it ships from here (stacks/core/scripts/bump-pfauprotect.sh <sha>), so a
       # release needs no local build; the step only runs once the tests above have passed.
