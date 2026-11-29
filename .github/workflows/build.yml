@@ -20,6 +20,28 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - name: Lint baselines do not grow
+        if: github.base_ref != ''
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # checkout runs with persist-credentials: false, so the fetch passes the token for this one command.
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" fetch --no-tags --depth=1 origin "$BASE_REF"
+          # Entries per file: <ID>/<error> lines in XML baselines, non-empty lines elsewhere.
+          # Counted, not diffed: ktlint/ArchUnit entries carry line numbers that shift on unrelated edits.
+          entries() { case "$1" in *.xml) grep -cE '<ID>|<error ' ;; *) grep -c . ;; esac; }
+          status=0
+          for f in $(git ls-files -- 'config/detekt/baseline/*.xml' config/ktlint/baseline.xml 'config/archunit/allow/*.txt' 'config/archunit/store/*'); do
+            old=$(git show "origin/$BASE_REF:$f" 2>/dev/null | entries "$f" || true)
+            new=$(entries "$f" < "$f" || true)
+            if [ "${new:-0}" -gt "${old:-0}" ]; then
+              echo "::error file=$f::lint baseline grew ${old:-0} -> ${new}; fix the new findings instead of baselining them"
+              status=1
+            fi
+          done
+          exit $status
       # Type-resolved detekt (plain `detekt` skips ForbiddenMethodCall); the architecture test runs inside `build`.
       - run: ./gradlew detektMain detektTest ktlintCheck
       - run: ./gradlew build
