@@ -37,6 +37,7 @@ PPT_LANG=ru scripts/test-server.sh start                           # Russian liv
 - CI runs `./gradlew detektMain detektTest ktlintCheck` and the architecture test (`ArchitectureTest`, part of `test`). Use `detektMain`/`detektTest` (type-resolved), not plain `detekt`. Rules: `config/detekt/detekt.yml` (stdout calls, swallowed/empty/generic catches, detekt defaults), `.editorconfig` for ktlint.
 - Architecture test: no cycles between top-level packages, no setter/field writes into non-DTO classes of another package, no directory with >15 `.kt` files, no file >2000 lines, no `@Suppress` without a comment on the same or previous line.
 - Existing findings are frozen in baselines (`config/detekt/baseline/`, `config/ktlint/baseline.xml`, `config/archunit/`) and baselines only shrink: new code passes with zero additions. The architecture test fails on stale entries too.
+- CI fails if any baseline file gets more entries than on the base branch; adding a new rule with existing violations needs the lead's OK and an admin merge.
 - Fix findings properly, don't game the rule (no renames or splits just to dodge a check). A touched function or file with baseline findings gets fixed, then drop the entries: `detektBaselineMain`/`detektBaselineTest`/`ktlintGenerateBaseline`, `./gradlew test --tests '*ArchitectureTest' -Parch.update=true`. Never run them to add entries.
 - `@Suppress` only with a reason comment.
 
