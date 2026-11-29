@@ -1,0 +1,4 @@
+#
+#Sun Nov 29 11:43:18 MSK 2026
+code\ must\ not\ set\ fields\ or\ call\ setters\ of\ non-DTO\ classes\ from\ another\ package=04b4e5a0-f670-4581-b00a-ab0bf1802bd8
+package\ dependencies\ must\ be\ free\ of\ cycles=9993a98c-f61e-4432-885d-1514dd053ae1

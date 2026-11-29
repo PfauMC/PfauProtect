@@ -1,0 +1,4 @@
+src/main/kotlin/io/pfaumc/pfauprotect/storage/ItemForms.kt:"UNCHECKED_CAST"
+src/main/kotlin/io/pfaumc/pfauprotect/storage/ItemForms.kt:"UNCHECKED_CAST"#2
+src/test/kotlin/io/pfaumc/pfauprotect/Stubs.kt:"UNCHECKED_CAST"
+src/test/kotlin/io/pfaumc/pfauprotect/api/ApiTest.kt:"UNCHECKED_CAST"

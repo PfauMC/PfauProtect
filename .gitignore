@@ -2,7 +2,10 @@
 build/
 run/
 # Booting the server registries in tests writes these into the project root.
-config/
+/config/*
+!/config/detekt/
+!/config/ktlint/
+!/config/archunit/
 logs/
 .idea/
 *.iml

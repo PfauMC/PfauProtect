@@ -1,0 +1,32 @@
+style:
+  # Match ktlint's line length (140) so the two tools don't enforce conflicting limits.
+  MaxLineLength:
+    maxLineLength: 140
+  # Guard-clause early returns are idiomatic fail-fast, not branching complexity.
+  ReturnCount:
+    excludeGuardClauses: true
+  # Event handlers must take their event whether or not they read it.
+  UnusedParameter:
+    ignoreAnnotated: ['EventHandler']
+  # Needs type resolution: runs in detektMain/detektTest only, not in plain detekt.
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.println'
+        reason: 'Log through the plugin logger, not stdout.'
+      - value: 'kotlin.io.print'
+        reason: 'Log through the plugin logger, not stdout.'
+      - value: 'java.io.PrintStream.println'
+        reason: 'Log through the plugin logger, not stdout.'
+      - value: 'java.io.PrintStream.print'
+        reason: 'Log through the plugin logger, not stdout.'
+
+exceptions:
+  SwallowedException:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+
+empty-blocks:
+  EmptyCatchBlock:
+    active: true
