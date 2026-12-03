@@ -1,47 +1,52 @@
 package io.pfaumc.pfauprotect.capture.block
-import io.pfaumc.pfauprotect.capture.item.CommandBirths
+import com.destroystokyo.paper.event.block.AnvilDamagedEvent
 import com.destroystokyo.paper.event.block.BlockDestroyEvent
+import io.canvasmc.canvas.event.EntityPortalAsyncEvent
+import io.papermc.paper.event.block.DragonEggFormEvent
+import io.papermc.paper.event.entity.EntityConstructEvent
 import io.pfaumc.pfauprotect.attribution.Attributed
 import io.pfaumc.pfauprotect.attribution.Attribution
-import io.pfaumc.pfauprotect.attribution.witnessed
-import io.pfaumc.pfauprotect.storage.BlockChange
-import io.pfaumc.pfauprotect.storage.EntityChange
-import io.pfaumc.pfauprotect.model.EntityKind
-import io.pfaumc.pfauprotect.storage.BlockLog
-import io.pfaumc.pfauprotect.storage.BlockLogs
-import io.pfaumc.pfauprotect.model.Cause
-import io.pfaumc.pfauprotect.model.Confidence
 import io.pfaumc.pfauprotect.attribution.Energy
 import io.pfaumc.pfauprotect.attribution.EntityOrigins
 import io.pfaumc.pfauprotect.attribution.FIRING_CAUSES
-import io.pfaumc.pfauprotect.attribution.Falling
-import io.pfaumc.pfauprotect.attribution.POURING_CAUSES
 import io.pfaumc.pfauprotect.attribution.FLOWING_CAUSES
+import io.pfaumc.pfauprotect.attribution.Falling
 import io.pfaumc.pfauprotect.attribution.LIQUIDS
+import io.pfaumc.pfauprotect.attribution.POURING_CAUSES
 import io.pfaumc.pfauprotect.attribution.blockNameOf
-import io.pfaumc.pfauprotect.storage.ItemFormCodec
-import io.pfaumc.pfauprotect.storage.ItemKey
-import io.pfaumc.pfauprotect.storage.itemTypeIdOf
+import io.pfaumc.pfauprotect.attribution.culprit
+import io.pfaumc.pfauprotect.attribution.energyAt
+import io.pfaumc.pfauprotect.attribution.inferred
+import io.pfaumc.pfauprotect.attribution.noted
+import io.pfaumc.pfauprotect.attribution.witnessed
+import io.pfaumc.pfauprotect.capture.item.CommandBirths
+import io.pfaumc.pfauprotect.capture.item.NestedItems
+import io.pfaumc.pfauprotect.capture.item.containerAt
+import io.pfaumc.pfauprotect.capture.item.packShulker
+import io.pfaumc.pfauprotect.capture.item.positionOf
+import io.pfaumc.pfauprotect.check.emptied
+import io.pfaumc.pfauprotect.model.Cause
+import io.pfaumc.pfauprotect.model.Confidence
+import io.pfaumc.pfauprotect.model.EntityKind
 import io.pfaumc.pfauprotect.model.Holder
 import io.pfaumc.pfauprotect.model.Kind
 import io.pfaumc.pfauprotect.model.LIGHTNING
 import io.pfaumc.pfauprotect.model.Nested
-import io.pfaumc.pfauprotect.capture.item.NestedItems
-import io.pfaumc.pfauprotect.storage.RocksItemLog
-import io.pfaumc.pfauprotect.storage.PlacedForms
-import io.pfaumc.pfauprotect.storage.Registries
-import io.pfaumc.pfauprotect.storage.RegistryNamespace
 import io.pfaumc.pfauprotect.model.Transfer
 import io.pfaumc.pfauprotect.model.Void
 import io.pfaumc.pfauprotect.model.WorldBlock
-import io.pfaumc.pfauprotect.capture.item.containerAt
-import io.pfaumc.pfauprotect.check.emptied
-import io.pfaumc.pfauprotect.attribution.energyAt
-import io.pfaumc.pfauprotect.attribution.culprit
-import io.pfaumc.pfauprotect.attribution.noted
-import io.pfaumc.pfauprotect.attribution.inferred
-import io.pfaumc.pfauprotect.capture.item.packShulker
-import io.pfaumc.pfauprotect.capture.item.positionOf
+import io.pfaumc.pfauprotect.storage.BlockChange
+import io.pfaumc.pfauprotect.storage.BlockLog
+import io.pfaumc.pfauprotect.storage.BlockLogs
+import io.pfaumc.pfauprotect.storage.EntityChange
+import io.pfaumc.pfauprotect.storage.ItemFormCodec
+import io.pfaumc.pfauprotect.storage.ItemKey
+import io.pfaumc.pfauprotect.storage.PlacedForms
+import io.pfaumc.pfauprotect.storage.Registries
+import io.pfaumc.pfauprotect.storage.RegistryNamespace
+import io.pfaumc.pfauprotect.storage.RocksItemLog
+import io.pfaumc.pfauprotect.storage.WorldChange
+import io.pfaumc.pfauprotect.storage.itemTypeIdOf
 import net.minecraft.core.Direction
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
@@ -50,14 +55,15 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.AbstractCauldronBlock
 import net.minecraft.world.level.block.BaseFireBlock
-import net.minecraft.world.level.block.GrowingPlantBodyBlock
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.GrowingPlantBodyBlock
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.LiquidBlockContainer
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.PistonType
 import net.minecraft.world.level.material.FlowingFluid
 import net.minecraft.world.level.material.PushReaction
+import org.bukkit.Bukkit
 import org.bukkit.ExplosionResult
 import org.bukkit.Location
 import org.bukkit.Material
@@ -65,7 +71,10 @@ import org.bukkit.Tag
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.block.BlockState
+import org.bukkit.block.CreatureSpawner
 import org.bukkit.block.ShulkerBox
+import org.bukkit.block.Sign
+import org.bukkit.block.TrialSpawner
 import org.bukkit.block.data.BlockData
 import org.bukkit.block.data.Directional
 import org.bukkit.block.data.type.Bed
@@ -81,29 +90,19 @@ import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.FallingBlock
 import org.bukkit.entity.Fireball
+import org.bukkit.entity.LightningStrike
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
 import org.bukkit.entity.TNTPrimed
+import org.bukkit.entity.Vehicle
 import org.bukkit.event.Event
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import org.bukkit.Bukkit
-import org.bukkit.event.block.TNTPrimeEvent
-import org.bukkit.event.block.SpongeAbsorbEvent
-import com.destroystokyo.paper.event.block.AnvilDamagedEvent
-import io.papermc.paper.event.block.DragonEggFormEvent
-import io.papermc.paper.event.entity.EntityConstructEvent
-import io.canvasmc.canvas.event.EntityPortalAsyncEvent
-import org.bukkit.block.Sign
-import org.bukkit.block.CreatureSpawner
-import org.bukkit.block.TrialSpawner
-import org.bukkit.entity.LightningStrike
-import org.bukkit.entity.Vehicle
 import org.bukkit.event.block.Action
-import org.bukkit.event.block.BlockDispenseEvent
 import org.bukkit.event.block.BlockBurnEvent
+import org.bukkit.event.block.BlockDispenseEvent
 import org.bukkit.event.block.BlockExplodeEvent
 import org.bukkit.event.block.BlockFadeEvent
 import org.bukkit.event.block.BlockFertilizeEvent
@@ -117,10 +116,12 @@ import org.bukkit.event.block.BlockPistonRetractEvent
 import org.bukkit.event.block.BlockSpreadEvent
 import org.bukkit.event.block.EntityBlockFormEvent
 import org.bukkit.event.block.LeavesDecayEvent
+import org.bukkit.event.block.SpongeAbsorbEvent
+import org.bukkit.event.block.TNTPrimeEvent
 import org.bukkit.event.entity.EntityChangeBlockEvent
 import org.bukkit.event.entity.EntityExplodeEvent
-import org.bukkit.event.entity.EntitySpawnEvent
 import org.bukkit.event.entity.EntityRemoveEvent
+import org.bukkit.event.entity.EntitySpawnEvent
 import org.bukkit.event.player.PlayerBucketEmptyEvent
 import org.bukkit.event.player.PlayerBucketFillEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -269,10 +270,9 @@ internal fun aggroOf(source: Entity): Attributed? =
     ((source as? Creeper)?.target as? Player)?.let { Attributed(it.uniqueId, Confidence.AGGRO) }
 
 // A bolt answers to the player whose trident called it down, else to whoever summoned it, else to the weather.
-internal fun boltBy(bolt: LightningStrike, summonerOf: (UUID) -> Attributed?): Attributed =
-    (bolt.causingEntity as? Player)?.witnessed()
-        ?: summonerOf(bolt.uniqueId)
-        ?: Attributed(LIGHTNING, Confidence.FACT)
+internal fun boltBy(bolt: LightningStrike, summonerOf: (UUID) -> Attributed?): Attributed = (bolt.causingEntity as? Player)?.witnessed()
+    ?: summonerOf(bolt.uniqueId)
+    ?: Attributed(LIGHTNING, Confidence.FACT)
 
 // A skull a wither fires is a projectile with no origin of its own, so it is the wither behind it that
 // the summoner rung has to ask about.
@@ -290,16 +290,14 @@ internal fun entityBlockCause(entity: EntityType): Cause? = when (entity) {
 
 // A block formed under an entity: the trail a snow golem leaves, and otherwise the ice an enchantment
 // lays down under whoever is wearing it.
-internal fun entityFormCause(entity: EntityType): Cause =
-    if (entity == EntityType.SNOW_GOLEM) Cause.BLK_SNOWMAN else Cause.BLK_FROST_WALKER
+internal fun entityFormCause(entity: EntityType): Cause = if (entity == EntityType.SNOW_GOLEM) Cause.BLK_SNOWMAN else Cause.BLK_FROST_WALKER
 
 /**
  * A block forming where a liquid stood is the liquid turning into stone, cobblestone, obsidian or
  * basalt; everything else forming — ice over water is not this, since the water is still there under
  * the ice — is the world's own weather and dripstone.
  */
-internal fun formCause(before: String): Cause =
-    if (blockNameOf(before) in LIQUIDS) Cause.BLK_LIQUID_FORM else Cause.BLK_FORM
+internal fun formCause(before: String): Cause = if (blockNameOf(before) in LIQUIDS) Cause.BLK_LIQUID_FORM else Cause.BLK_FORM
 
 // A catalyst blooms within eight blocks of a death, and its sculk spreads a few blocks further on.
 private const val SCULK_REACH = 12
@@ -320,9 +318,11 @@ internal fun spreadCause(after: String): Cause = when (blockNameOf(after)) {
  * What runs out of a block, as the notes of the chain name it: a waterlogged slab lets out water, and the bucket
  * that filled it noted water there, not a slab.
  */
-internal fun liquidOf(state: NmsBlockState): String =
-    if (state.block is LiquidBlock || state.fluidState.isEmpty) state.asBlockData().asString
-    else state.fluidState.createLegacyBlock().asBlockData().asString
+internal fun liquidOf(state: NmsBlockState): String = if (state.block is LiquidBlock || state.fluidState.isEmpty) {
+    state.asBlockData().asString
+} else {
+    state.fluidState.createLegacyBlock().asBlockData().asString
+}
 
 /**
  * Whether the liquid about to arrive destroys what stands in the position or merely runs past it.
@@ -333,11 +333,10 @@ internal fun liquidOf(state: NmsBlockState): String =
  *
  * A position already holding a fluid is a level changing rather than anything being destroyed.
  */
-internal fun liquidDestroys(state: NmsBlockState): Boolean =
-    !state.isAir &&
-        state.fluidState.isEmpty &&
-        state.block !is LiquidBlockContainer &&
-        FlowingFluid.canHoldAnyFluid(state)
+internal fun liquidDestroys(state: NmsBlockState): Boolean = !state.isAir &&
+    state.fluidState.isEmpty &&
+    state.block !is LiquidBlockContainer &&
+    FlowingFluid.canHoldAnyFluid(state)
 
 /**
  * What a bucket puts into the world at the position the event names, and null where nothing goes into
@@ -358,8 +357,7 @@ internal fun bucketPlaced(bucket: Material, target: NmsBlockState): String? {
  * reaction of what stands there is what the server itself decides by, and a block filed as moved when
  * it was broken would credit a position it never reached.
  */
-internal fun pistonDestroys(data: BlockData) =
-    (data as CraftBlockData).state.pistonPushReaction == PushReaction.POPPED
+internal fun pistonDestroys(data: BlockData) = (data as CraftBlockData).state.pistonPushReaction == PushReaction.POPPED
 
 /**
  * A block the piston breaks takes its other half with it ([withOtherHalves]).
@@ -367,10 +365,7 @@ internal fun pistonDestroys(data: BlockData) =
  * A piston writes plain air over every position it empties, whatever the block was standing in, so a
  * waterlogged block takes its water with it rather than leaving a source behind.
  */
-internal fun pistonSites(
-    moving: List<Block>,
-    step: BlockFace,
-): Pair<ArrayList<Site>, ArrayList<Site>> {
+internal fun pistonSites(moving: List<Block>, step: BlockFace): Pair<ArrayList<Site>, ArrayList<Site>> {
     val emptied = ArrayList<Site>(moving.size + 1)
     val filled = ArrayList<Site>(moving.size + 2)
     for (block in moving) {
@@ -464,8 +459,7 @@ internal fun wentAway(before: String, now: String) = blockNameOf(before) != bloc
 
 // The state a position ends up in travels as its string, and only the block behind the string says
 // whether anything an item was ever made into is standing there now.
-internal fun blockBehind(state: String): NmsBlock =
-    BuiltInRegistries.BLOCK.getValue(Identifier.parse(blockNameOf(state)))
+internal fun blockBehind(state: String): NmsBlock = BuiltInRegistries.BLOCK.getValue(Identifier.parse(blockNameOf(state)))
 
 /**
  * The item a block is made of. A stem — twisting and weeping vines, kelp, cave vines — is a block of its
@@ -510,14 +504,7 @@ internal fun heldForm(remembered: ByteArray?, shell: ByteArray?, twoPositions: B
  * one end and born again at the other, one block would be two, and the position it left would hand its
  * form back a second time when whatever stands there now is broken.
  */
-internal fun moved(
-    from: WorldBlock,
-    to: Holder,
-    form: ByteArray,
-    cause: Cause,
-    by: Attributed?,
-    timestamp: Long,
-) = Transfer(
+internal fun moved(from: WorldBlock, to: Holder, form: ByteArray, cause: Cause, by: Attributed?, timestamp: Long) = Transfer(
     cause = cause,
     from = from,
     to = to,
@@ -536,17 +523,11 @@ internal fun moved(
  * held, which is the shape the ledger already gives an item changed in place: the old form leaving and
  * the new form arriving, both facing the void, submitted together so they share a transaction.
  */
-internal fun tookOver(
-    at: WorldBlock,
-    held: ByteArray,
-    taken: ByteArray,
-    cause: Cause,
-    by: Attributed?,
-    timestamp: Long,
-): List<Transfer> = listOf(
-    Transfer(cause, at, Void, held, null, 1, timestamp, Kind.MUTATE, actor = by.culprit()),
-    Transfer(cause, Void, at, taken, null, 1, timestamp, Kind.MUTATE, actor = by.culprit()),
-)
+internal fun tookOver(at: WorldBlock, held: ByteArray, taken: ByteArray, cause: Cause, by: Attributed?, timestamp: Long): List<Transfer> =
+    listOf(
+        Transfer(cause, at, Void, held, null, 1, timestamp, Kind.MUTATE, actor = by.culprit()),
+        Transfer(cause, Void, at, taken, null, 1, timestamp, Kind.MUTATE, actor = by.culprit()),
+    )
 
 /** The blocks plus the other half of each two-position block, which the server clears with no event. */
 internal fun withOtherHalves(blocks: List<Block>): Set<Block> = LinkedHashSet(blocks + blocks.mapNotNull(::otherHalfOf))
@@ -752,7 +733,9 @@ private const val TOUCH_STALE_MILLIS = 5_000L
 
 // Dynamite primed by these is filed by the capture of what primed it.
 private val PRIMED_ELSEWHERE = setOf(
-    TNTPrimeEvent.PrimeCause.EXPLOSION, TNTPrimeEvent.PrimeCause.FIRE, TNTPrimeEvent.PrimeCause.BLOCK_BREAK,
+    TNTPrimeEvent.PrimeCause.EXPLOSION,
+    TNTPrimeEvent.PrimeCause.FIRE,
+    TNTPrimeEvent.PrimeCause.BLOCK_BREAK,
 )
 
 // Between dynamite primed and the entity it becomes there is one call; a note older than this was for an
@@ -841,6 +824,7 @@ class PistonCycles(private val now: () -> Long = System::currentTimeMillis) {
 
     private class Run(val base: WorldBlock, var written: String?, var at: Long) {
         val seen = ArrayDeque<PistonMove>(PISTON_ROUND)
+
         // Moves left out since the journal last stood where the world does, and the positions they touch.
         val held = ArrayList<Held>()
         val heldAt = HashSet<WorldBlock>()
@@ -903,9 +887,11 @@ class PistonCycles(private val now: () -> Long = System::currentTimeMillis) {
         val writes = ArrayList<() -> Unit>()
         runs.remove(base)?.let { writes += inOrder(release(it)) }
         writes += write
-        if (move != null) runs[base] = (run ?: Run(base, null, time)).also {
-            it.written = move.signature
-            it.saw(move, time)
+        if (move != null) {
+            runs[base] = (run ?: Run(base, null, time)).also {
+                it.written = move.signature
+                it.saw(move, time)
+            }
         }
         return writes
     }
@@ -918,12 +904,22 @@ class PistonCycles(private val now: () -> Long = System::currentTimeMillis) {
         if (heldBy.isEmpty()) return emptyList()
         synchronized(this) {
             val bases = heldBy[at]?.toList() ?: return emptyList()
-            return inOrder(bases.mapNotNull { runs[it] }.flatMap { run ->
-                run.written = run.seen.last().signature
-                release(run)
-            })
+            return inOrder(
+                bases.mapNotNull { runs[it] }.flatMap { run ->
+                    run.written = run.seen.last().signature
+                    release(run)
+                },
+            )
         }
     }
+
+    /**
+     * The moves to file ahead of this row: only a block row is a state its position is read back to. An
+     * entity row is not, and it is written off the region threads too, where filing a move reads the
+     * world and throws, losing both the row and the moves.
+     */
+    fun heldBefore(world: UUID, change: WorldChange): List<() -> Unit> =
+        if (change is BlockChange) heldOver(WorldBlock(world, change.x, change.y, change.z)) else emptyList()
 
     /** Every move is filed as it is made until [resume]; the pistons holding moves back, to have them filed. */
     @Synchronized
@@ -965,7 +961,12 @@ class PistonCycles(private val now: () -> Long = System::currentTimeMillis) {
         while (each.hasNext()) {
             val (base, run) = each.next()
             if (run.at >= cutoff || run.flushing) continue
-            if (run.held.isEmpty()) each.remove() else { run.flushing = true; found += base }
+            if (run.held.isEmpty()) {
+                each.remove()
+            } else {
+                run.flushing = true
+                found += base
+            }
         }
         return found
     }
@@ -1016,11 +1017,13 @@ class BlockDestructionListener(
 
     internal val growing = GrowClaims()
     private val readBacks = ReadBacks()
+
     // The shaped neighbours waiting for their read, one per position and tick: the first look is the
     // state the tick found, and the next change beside it in that tick would only see it half rewritten.
     // A capture that files the position before the read takes the look over.
     private class ShapeWatch(val before: BlockData, val by: Attributed, val timestamp: Long)
     private val shapeWatches = ConcurrentHashMap<WorldBlock, ShapeWatch>()
+
     // Who stands behind dynamite just primed, on its position until the entity appears there.
     private val priming = ConcurrentHashMap<WorldBlock, Pair<Attributed, Long>>()
 
@@ -1199,8 +1202,7 @@ class BlockDestructionListener(
      * and still leaps and burns in the rest of it. It was plain fire either way, since soul fire does
      * neither, so that is what is asked about rather than what stands there now.
      */
-    private fun fireStartedBy(fire: Block): Attributed? =
-        attribution.placerOrJournal(positionOf(fire), FIRE, FIRING_CAUSES, renote = true)
+    private fun fireStartedBy(fire: Block): Attributed? = attribution.placerOrJournal(positionOf(fire), FIRE, FIRING_CAUSES, renote = true)
 
     /**
      * Ice under a snow golem and ice under a frost walker arrive here too: `EntityBlockFormEvent`
@@ -1437,12 +1439,10 @@ class BlockDestructionListener(
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onPistonExtend(event: BlockPistonExtendEvent) =
-        piston(event.block, event.blocks, Cause.BLK_PISTON_EXTEND, extending = true)
+    fun onPistonExtend(event: BlockPistonExtendEvent) = piston(event.block, event.blocks, Cause.BLK_PISTON_EXTEND, extending = true)
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onPistonRetract(event: BlockPistonRetractEvent) =
-        piston(event.block, event.blocks, Cause.BLK_PISTON_RETRACT, extending = false)
+    fun onPistonRetract(event: BlockPistonRetractEvent) = piston(event.block, event.blocks, Cause.BLK_PISTON_RETRACT, extending = false)
 
     /**
      * A flight that ended in anything but a landing: the block was destroyed in the air, fell out of
@@ -1491,7 +1491,12 @@ class BlockDestructionListener(
         // Settled on the global region, a tick later; filing reads the world, so it goes to the tree's own.
         val at = blocks.firstOrNull()?.location
         growing.claim(blocks) {
-            if (at != null && plugin.isEnabled) plugin.server.regionScheduler.execute(plugin, at) { grew(sites, Cause.BLK_GROW, by, timestamp) }
+            if (at != null && plugin.isEnabled) {
+                plugin.server.regionScheduler.execute(
+                    plugin,
+                    at,
+                ) { grew(sites, Cause.BLK_GROW, by, timestamp) }
+            }
         }
     }
 
@@ -1778,12 +1783,7 @@ class BlockDestructionListener(
         Site(block, block.blockData, snapshot.blockData.asString)
     }
 
-    private fun grew(
-        sites: List<Site>,
-        cause: Cause,
-        by: Attributed?,
-        timestamp: Long = System.currentTimeMillis(),
-    ) {
+    private fun grew(sites: List<Site>, cause: Cause, by: Attributed?, timestamp: Long = System.currentTimeMillis()) {
         val log = sites.firstOrNull()?.let { logs.get(it.at.world) } ?: return
         file(log, sites, cause, by, timestamp)
     }
@@ -1996,13 +1996,7 @@ class BlockDestructionListener(
         return handMade(before, site.after) && !readBacks.wasFiled(site.at, before, site.after)
     }
 
-    private fun row(
-        site: Site,
-        cause: Cause,
-        by: Attributed?,
-        timestamp: Long,
-        payloadAfter: ByteArray? = null,
-    ) = BlockChange(
+    private fun row(site: Site, cause: Cause, by: Attributed?, timestamp: Long, payloadAfter: ByteArray? = null) = BlockChange(
         x = site.at.x,
         y = site.at.y,
         z = site.at.z,
@@ -2022,13 +2016,7 @@ class BlockDestructionListener(
     // where it emptied, and exchanged for the block that stands there now where that block has an item
     // form of its own. Refused either way where the position is one half of a block whose form was
     // remembered in the other.
-    internal fun released(
-        site: Site,
-        remembered: ByteArray?,
-        cause: Cause,
-        by: Attributed?,
-        timestamp: Long,
-    ): List<Transfer> {
+    internal fun released(site: Site, remembered: ByteArray?, cause: Cause, by: Attributed?, timestamp: Long): List<Transfer> {
         val held = heldForm(remembered, codec.shellOf(site.before), partnerFace(site.before) != null)
             ?: return emptyList()
         site.went?.let { return listOf(moved(site.at, it, held, cause, by, timestamp)) }
@@ -2066,7 +2054,7 @@ class BlockDestructionListener(
                 EntityChange(
                     at.x, at.y, at.z, EntityKind.DROPPED, cause, "minecraft:item", drops.first(),
                     confidence = by?.confidence ?: Confidence.FACT, actor = by.culprit(), drops = drops,
-                )
+                ),
             )
         }, DROPS_SETTLE_TICKS)
     }
@@ -2089,7 +2077,10 @@ class BlockDestructionListener(
         // arrives after the spawn it explains is a note nobody can claim.
         if (expectsDrops) dropsOf(block, cause, by)
         // The log is still standing here, and by the read-back it is not.
-        by.noted()?.let { attribution.givingWay(block, it); attribution.felledBy(block, it) }
+        by.noted()?.let {
+            attribution.givingWay(block, it)
+            attribution.felledBy(block, it)
+        }
         onRegionOf(block) {
             readBacks.done(at)
             val now = block.blockData.asString
@@ -2160,8 +2151,7 @@ class BlockDestructionListener(
 
     // A change the server is capturing rather than applying is one it will report again, in full, in
     // the event that closes the capture.
-    private fun capturing(block: Block) =
-        (block.world as CraftWorld).handle.currentWorldData?.captureBlockStates == true
+    private fun capturing(block: Block) = (block.world as CraftWorld).handle.currentWorldData?.captureBlockStates == true
 
     internal companion object {
         const val TNT = "minecraft:tnt"
