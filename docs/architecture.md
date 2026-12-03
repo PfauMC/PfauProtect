@@ -81,7 +81,10 @@ subcommands `lookup|l`, `near|n`, `inspect|i`, `reconcile|r`, `verify|v [recent]
 [chat|dialog]` and `help` (also the bare `/pp`). Permissions are declared in `build.gradle.kts` `bukkit {}`.
 A page of `lookup`, `near` or `chat` goes through `showPage` (`Lookup.kt`): a Paper dialog with the arrows as
 buttons for a player who reads in one (`lookup.dialog` in `config.yml`, overridden per player by `/pp view` and
-kept in their PDC), chat lines otherwise. The console, the inspector and the short answers stay in chat. The
+kept in their PDC), chat lines otherwise. The client centres every line of a dialog's text, so `TextWidth` pads each
+line with spaces and bold spaces to one width in pixels, names measured in the reader's language (English or Russian;
+any other stays centred), from `text-widths.txt`, which `scripts/text-widths.py` reads off the client.
+The console, the inspector and the short answers stay in chat. The
 inspector keeps each player's last block click (`Inspector.shown`, with its `asOf`) and its page buttons run
 `/pp i page N <click>` (`LookupQuery.click`, a number per click), which asks it again under `pfauprotect.inspect` alone: no place
 in the command, so inspecting stays a question about a block the player clicked; an arrow of an older click is refused. A page's arrows go to every player,

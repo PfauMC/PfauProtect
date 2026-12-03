@@ -1523,6 +1523,9 @@ internal fun LookupQuery.askedBy(sender: CommandSender): LookupQuery = copy(
 private const val DIALOG_WIDTH = 460
 private const val BUTTON_WIDTH = 100
 
+// What the client keeps clear on each side of a dialog's text within its width.
+private const val TEXT_PADDING = 4
+
 /**
  * One page of an answer. A player who reads pages in a dialog gets a window that stays up until closed,
  * where chat would scroll the page away, with the arrows as its buttons. Anyone else gets it line by line
@@ -1545,17 +1548,29 @@ internal fun showPage(
     if (!query.dialog || sender !is Player) {
         // A rule above and below, so a page stands apart from the chat around it; the place after the rule, where
         // the eye finds it first.
-        val top = Component.text().append(Ui.hover(RULE, "PfauProtect")).append(Ui.text(" ")).append(title).append(Ui.text(" ")).append(RULE)
+        val top =
+            Component
+                .text()
+                .append(Ui.hover(RULE, "PfauProtect"))
+                .append(Ui.text(" "))
+                .append(title)
+                .append(Ui.text(" "))
+                .append(RULE)
         if (place != null) top.append(Ui.text(" ")).append(place)
-        if (legend && sender is Player) top.append(Ui.text(" ")).append(Ui.hover(Ui.text("[?]", Ui.WHO), *legendLines(query.hide, query.teleports, query.rollbacks)))
+        if (legend && sender is Player) {
+            val legendHover = Ui.hover(Ui.text("[?]", Ui.WHO), *legendLines(query.hide, query.teleports, query.rollbacks))
+            top.append(Ui.text(" ")).append(legendHover)
+        }
         sender.sendMessage(top.build())
         lines.forEach(sender::sendMessage)
         notes.forEach(sender::sendMessage)
         sender.sendMessage(footer(query.page, back, forward, sender is Player, more))
         return
     }
+
     fun arrow(mark: String, to: Int, command: String?) = command?.let {
-        ActionButton.create(Ui.text(mark, Ui.WHO), Ui.text(tr("Page $to", "Стр. $to")), BUTTON_WIDTH, DialogAction.staticAction(ClickEvent.runCommand(it)))
+        val turn = DialogAction.staticAction(ClickEvent.runCommand(it))
+        ActionButton.create(Ui.text(mark, Ui.WHO), Ui.text(tr("Page $to", "Стр. $to")), BUTTON_WIDTH, turn)
     }
     val arrows = listOfNotNull(arrow("«", query.page - 1, back), arrow("»", query.page + 1, forward))
     val close = ActionButton.create(Ui.text(tr("Close", "Закрыть")), null, BUTTON_WIDTH, null)
@@ -1564,11 +1579,18 @@ internal fun showPage(
     // A window's title takes no click, so the place opens the body, where it does.
     // One block rather than one per line: each block of a body is set apart by a gap that halves what a screen
     // holds, and the arrows, which come right under the body, would be scrolled out of sight.
-    val body = DialogBody.plainMessage(Component.join(JoinConfiguration.newlines(), listOfNotNull(place) + lines + notes), DIALOG_WIDTH)
+    // The body centres each line, so the lines are padded to one width to start in one column.
+    val rows = TextWidth.aligned(listOfNotNull(place) + lines + notes, sender.locale(), DIALOG_WIDTH - TEXT_PADDING * 2)
+    val body = DialogBody.plainMessage(Component.join(JoinConfiguration.newlines(), rows), DIALOG_WIDTH)
     val base = DialogBase.builder(heading.build()).body(listOf(body)).build()
     // Escape runs the exit button, so Close is the exit: a confirmation's pinned pair would turn the page on Escape.
     // A multi-action dialog needs a button besides its exit; a single page has nothing else to offer.
-    val type = if (arrows.isEmpty()) DialogType.notice(close) else DialogType.multiAction(arrows).exitAction(close).columns(arrows.size).build()
+    val type =
+        if (arrows.isEmpty()) {
+            DialogType.notice(close)
+        } else {
+            DialogType.multiAction(arrows).exitAction(close).columns(arrows.size).build()
+        }
     sender.showDialog(Dialog.create { it.empty().base(base).type(type) })
 }
 
