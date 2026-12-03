@@ -644,7 +644,6 @@
     <ID>MaxLineLength:Attribution.kt:Attribution$*</ID>
     <ID>MaxLineLength:Attribution.kt:Attribution$val confidence = if (row.confidence == Confidence.NEARBY || row.confidence == Confidence.AGGRO) row.confidence else Confidence.INFERRED</ID>
     <ID>MaxLineLength:BlockCodec.kt:EntityCodec$val death = if (version == WITH_DEATH) v.varInt().takeIf { it &gt; 0 }?.let { names.keyOf(RegistryNamespace.DAMAGE_TYPE, it - 1) } else null</ID>
-    <ID>MaxLineLength:BlockDestruction.kt:BlockDestructionListener$if (at != null &amp;&amp; plugin.isEnabled) plugin.server.regionScheduler.execute(plugin, at) { grew(sites, Cause.BLK_GROW, by, timestamp) }</ID>
     <ID>MaxLineLength:BlockMechanisms.kt:BlockMechanismListener$slotRow(true, containerAt(block, FURNACE_RESULT_SLOT), Void, result, event.result.amount, Cause.SMELT, timestamp, Kind.MUTATE)</ID>
     <ID>MaxLineLength:BlockStore.kt:BlockLog$db</ID>
     <ID>MaxLineLength:BlockStore.kt:BlockLog$db.forEachRow(entitiesCf) { key, _ -&gt; if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, ENTITY_PLANE), NOTHING) }</ID>
@@ -774,32 +773,6 @@
     <ID>MaxLineLength:NestedItems.kt:val held = forms.entries.filter { it.value.then &gt; 0 }.maxByOrNull { it.value.lastIn }?.key?.takeIf { index &lt; ItemContainerContents.MAX_SIZE }</ID>
     <ID>MaxLineLength:PfauProtectApi.kt:ChatRequest$*</ID>
     <ID>MaxLineLength:PfauProtectApi.kt:LookupPage$data</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(DEBUG_PERMISSION, "/pp debug [on|off]", "/pp debug ", "write what lookups and rollbacks read into the server log", "писать в лог сервера, что читают lookup и откат")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp chat [user: time: f: a:pvp|book|global|local]", "/pp chat ", "chat (global G, local L), commands, joins, quits, hits between players and books written", "чат (глобальный G, локальный L), команды, входы, выходы, удары между игроками и правки книг")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp l [user: time: radius: action: …]", "/pp l ", "what happened here, or around; with user: everywhere", "что было здесь или вокруг; с user: — везде")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp view [chat|dialog]", "/pp view ", "where the pages open: chat or a window", "где открываются страницы: чат или окно")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(LOOKUP_PERMISSION, "/pp view rows [N]", "/pp view rows ", "lines on a page, to fit your screen", "строк на странице, под свой экран")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(MCP_PERMISSION, "/pp mcp token · /pp mcp revoke", "/pp mcp token", "your own token for the MCP add-on, or revoke it", "свой токен для MCP-аддона или его отзыв")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(PURGE_PERMISSION, "/pp purge &lt;age&gt; [confirm]", "/pp purge ", "delete history older than an age", "удалить историю старше возраста")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:Help(RECONCILE_PERMISSION, "/pp reconcile &lt;player&gt;", "/pp reconcile ", "a player's inventory against the ledger", "сверка инвентаря игрока с журналом")</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$"ledger" to MetricsEndpoint.Base(folder.resolve("ledger"), running.ledger.backlog, running.ledger.estimatedRows(), running.ledger.compactionDebt(), running.ledger.failing)</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$.</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$ChatKind.CP_COMMAND -&gt; Component.text().append(cpMark()).append(Ui.text(" " + if (asked.hide) Places.redactTeleport(line.text) else line.text, Ui.CHANGED)).build()</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$Component.text().append(Ui.text(tr("Your MCP token, shown once; any older one is revoked: ", "Твой MCP-токен, показывается один раз; старый отозван: "), Ui.MUTED))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$Confidence.INFERRED -&gt; Ui.hover(Ui.text("${nameOrId(line.player)}?", Ui.WHO), tr("worked out, not seen", "вычислено, не видели напрямую"))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$MetricsEndpoint.Base(folder.resolve("blocks").resolve(uid.toString()), log.backlog, log.estimatedRows(), log.compactionDebt(), log.failing)</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$else</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$every(PLANE_MINUTES) { if (isEnabled) Metrics.checks.labelValues("planes").startTimer().use { logPass { checkPlanes(running.planes, 1, false, it) } } }</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (line.world.isNotEmpty()) out.append(Ui.place(line.world, line.x, line.y, line.z, asked.teleports, asked.hide)).append(Ui.text(" "))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (rows == null) player.persistentDataContainer.remove(ROWS_KEY) else player.persistentDataContainer.set(ROWS_KEY, PersistentDataType.INTEGER, rows)</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$if (run.rows &gt; 1) out.append(Ui.hover(Ui.text(" ×${run.rows}", Ui.MUTED), tr("${run.rows} in a row; #all shows each", "${run.rows} подряд; #all покажет каждое")))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$out.append(Ui.text(" ")).append(Ui.hover(Ui.text(String.format(Locale.ROOT, "%.1f", run.damage), Ui.LOST), tr("damage after armour", "урон после брони")))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$player.sendActionBar(Ui.text(if (now) tr("Pages open in a window", "Страницы открываются в окне") else tr("Pages go to chat", "Страницы идут в чат"), Ui.MUTED))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$player.teleportAsync(Location(world, at.blockX() + 0.5, at.blockY().toDouble(), at.blockZ() + 0.5, player.location.yaw, player.location.pitch))</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$private</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$val player = (source.executor as? Player)?.takeIf { it.world == source.location.world &amp;&amp; it.location.distanceSquared(source.location) &lt; 1e-6 }</ID>
-    <ID>MaxLineLength:PfauProtectPlugin.kt:PfauProtectPlugin$}</ID>
     <ID>MaxLineLength:Places.kt:Places$log.severe("$file is unusable (${it.message}); places are shown as '?' to viewers who may not see coordinates. Delete the file and restart to make a new key (old tokens then stop working).")</ID>
     <ID>MaxLineLength:Places.kt:Places$log.severe("Cannot save $file (${it.message}); places are shown as '?' to viewers who may not see coordinates until it can be written.")</ID>
     <ID>MaxLineLength:Plan.kt:RollbackReader$if (!found.complete) return tooMuch(History.BLOCK, if (blockSteps.ranOut) "block walk budget" else "block rows cap $MAX_ROLLBACK_ROWS")</ID>

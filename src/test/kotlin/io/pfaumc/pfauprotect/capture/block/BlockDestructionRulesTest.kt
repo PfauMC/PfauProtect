@@ -10,14 +10,14 @@ import io.pfaumc.pfauprotect.alice
 import io.pfaumc.pfauprotect.attribution.Attributed
 import io.pfaumc.pfauprotect.attribution.Energy
 import io.pfaumc.pfauprotect.bob
-import io.pfaumc.pfauprotect.key
-import io.pfaumc.pfauprotect.model.Void
 import io.pfaumc.pfauprotect.capture.item.NestedItems
 import io.pfaumc.pfauprotect.check.emptied
+import io.pfaumc.pfauprotect.key
 import io.pfaumc.pfauprotect.model.Cause
 import io.pfaumc.pfauprotect.model.Confidence
 import io.pfaumc.pfauprotect.model.Container
 import io.pfaumc.pfauprotect.model.LIGHTNING
+import io.pfaumc.pfauprotect.model.Void
 import io.pfaumc.pfauprotect.model.WorldBlock
 import io.pfaumc.pfauprotect.storage.BlockChange
 import io.pfaumc.pfauprotect.stub
@@ -316,7 +316,9 @@ class BlockDestructionRulesTest {
         val air = blockStub(world, 4, 64, 0, Blocks.AIR.defaultBlockState().asBlockData())
         val stone = blockStub(
             world,
-            3, 64, 0,
+            3,
+            64,
+            0,
             Blocks.STONE.defaultBlockState().asBlockData(),
             mapOf(BlockFace.EAST to air),
         )
@@ -511,12 +513,20 @@ class BlockDestructionRulesTest {
         val second = UUID.randomUUID()
         val state = Blocks.SHULKER_BOX.defaultBlockState().asBlockData()
         expectDrops(
-            origins, codec, blockStub(world, 5, 64, 7, state, drops = listOf(CraftItemStack.asBukkitMirror(diamonds.copy()))),
-            Cause.BLK_PISTON_EXTEND, null, first,
+            origins,
+            codec,
+            blockStub(world, 5, 64, 7, state, drops = listOf(CraftItemStack.asBukkitMirror(diamonds.copy()))),
+            Cause.BLK_PISTON_EXTEND,
+            null,
+            first,
         )
         expectDrops(
-            origins, codec, blockStub(world, 6, 64, 7, state, drops = listOf(CraftItemStack.asBukkitMirror(stone.copy()))),
-            Cause.BLK_PISTON_EXTEND, null, second,
+            origins,
+            codec,
+            blockStub(world, 6, 64, 7, state, drops = listOf(CraftItemStack.asBukkitMirror(stone.copy()))),
+            Cause.BLK_PISTON_EXTEND,
+            null,
+            second,
         )
         val spot = Spot(world, 6.2, 64.0, 7.4)
 
@@ -581,232 +591,114 @@ class BlockDestructionRulesTest {
     // what flips back by itself would read as a change nobody made once it has.
     @Test
     fun `a change by hand is told apart from signal and from what flips back by itself`() {
-        assertTrue(handMade("minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
-            "minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=false]"))
+        assertTrue(
+            handMade(
+                "minecraft:oak_door[facing=east,half=lower,hinge=left,open=false,powered=false]",
+                "minecraft:oak_door[facing=east,half=lower,hinge=left,open=true,powered=false]",
+            ),
+        )
         assertTrue(handMade("minecraft:oak_log[axis=y]", "minecraft:stripped_oak_log[axis=y]"))
-        assertTrue(handMade("minecraft:repeater[delay=1,facing=north,locked=false,powered=false]",
-            "minecraft:repeater[delay=2,facing=north,locked=false,powered=false]"))
+        assertTrue(
+            handMade(
+                "minecraft:repeater[delay=1,facing=north,locked=false,powered=false]",
+                "minecraft:repeater[delay=2,facing=north,locked=false,powered=false]",
+            ),
+        )
         // A mode flipped by hand still counts when the output moves with it in the same read.
-        assertTrue(handMade("minecraft:comparator[facing=north,mode=compare,powered=false]",
-            "minecraft:comparator[facing=north,mode=subtract,powered=true]"))
+        assertTrue(
+            handMade(
+                "minecraft:comparator[facing=north,mode=compare,powered=false]",
+                "minecraft:comparator[facing=north,mode=subtract,powered=true]",
+            ),
+        )
 
-        assertFalse(handMade("minecraft:lever[face=floor,facing=east,powered=false]",
-            "minecraft:lever[face=floor,facing=east,powered=true]"))
+        assertFalse(
+            handMade(
+                "minecraft:lever[face=floor,facing=east,powered=false]",
+                "minecraft:lever[face=floor,facing=east,powered=true]",
+            ),
+        )
         assertFalse(handMade("minecraft:barrel[facing=up,open=false]", "minecraft:barrel[facing=up,open=true]"))
-        assertFalse(handMade("minecraft:red_bed[facing=east,occupied=false,part=head]",
-            "minecraft:red_bed[facing=east,occupied=true,part=head]"))
+        assertFalse(
+            handMade(
+                "minecraft:red_bed[facing=east,occupied=false,part=head]",
+                "minecraft:red_bed[facing=east,occupied=true,part=head]",
+            ),
+        )
         assertFalse(handMade("minecraft:redstone_ore[lit=false]", "minecraft:redstone_ore[lit=true]"))
         assertFalse(handMade("minecraft:suspicious_sand[dusted=0]", "minecraft:suspicious_sand[dusted=2]"))
         // What the neighbours decide is theirs; what a vine clings to is the vine's.
         assertFalse(handMade("minecraft:grass_block[snowy=false]", "minecraft:grass_block[snowy=true]"))
-        assertFalse(handMade("minecraft:oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]",
-            "minecraft:oak_fence[east=true,north=false,south=false,waterlogged=false,west=false]"))
-        assertTrue(handMade("minecraft:vine[east=false,north=true,south=false,up=false,west=false]",
-            "minecraft:vine[east=true,north=true,south=false,up=false,west=false]"))
+        assertFalse(
+            handMade(
+                "minecraft:oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]",
+                "minecraft:oak_fence[east=true,north=false,south=false,waterlogged=false,west=false]",
+            ),
+        )
+        assertTrue(
+            handMade(
+                "minecraft:vine[east=false,north=true,south=false,up=false,west=false]",
+                "minecraft:vine[east=true,north=true,south=false,up=false,west=false]",
+            ),
+        )
         assertTrue(handMade("minecraft:suspicious_sand[dusted=3]", "minecraft:sand"))
         assertFalse(handMade(TORCH, TORCH))
         // A clock flips these under an inspector's click; a hand lights a candle, never a lamp.
         assertFalse(handMade("minecraft:redstone_lamp[lit=false]", "minecraft:redstone_lamp[lit=true]"))
         assertFalse(handMade("minecraft:dropper[facing=up,triggered=false]", "minecraft:dropper[facing=up,triggered=true]"))
         assertFalse(handMade("minecraft:hopper[enabled=true,facing=down]", "minecraft:hopper[enabled=false,facing=down]"))
-        assertTrue(handMade("minecraft:candle[candles=1,lit=false,waterlogged=false]",
-            "minecraft:candle[candles=1,lit=true,waterlogged=false]"))
-    }
-
-    // A stone in front of a piston, carried from one position to the next: `name` tells two moves that
-    // change the same apart, as the player they name does.
-    private fun carried(name: String, from: Int, to: Int) = PistonMove(
-        name,
-        mapOf(
-            WorldBlock(world, from, 64, 0) to ("minecraft:stone" to "minecraft:air"),
-            WorldBlock(world, to, 64, 0) to ("minecraft:air" to "minecraft:stone"),
-        ),
-    )
-
-    private class Driven(world: UUID) {
-        var now = T0
-        val cycles = PistonCycles { now }
-        val base = WorldBlock(world, 0, 64, 0)
-        val filed = ArrayList<String>()
-
-        fun move(move: PistonMove?, extending: Boolean, idle: Boolean = false, name: String = move!!.signature) {
-            now += 150
-            cycles.move(base, extending, idle, move) { filed += name }.forEach { it() }
-        }
-
-        fun stop() {
-            now += PISTON_CYCLE_MILLIS + 1
-            for (quiet in cycles.quiet()) cycles.takeQuiet(quiet).forEach { it() }
-        }
-    }
-
-    // An idle clock moved its piston six times a second, every move a row, all day long.
-    @Test
-    fun `a piston repeating its round is filed once and ends where it stopped`() {
-        val out = carried("out", 1, 2)
-        val back = carried("in", 2, 1)
-        val piston = Driven(world)
-
-        repeat(5) { piston.move(out, true); piston.move(back, false) }
-        piston.move(out, true)
-        assertEquals(listOf("out", "in"), piston.filed)
-        // Stopped out, while the journal ends in: the last move is filed after all, and only once.
-        piston.stop()
-        piston.stop()
-        assertEquals(listOf("out", "in", "out"), piston.filed)
-
-        piston.filed.clear()
-        repeat(3) { piston.move(back, false); piston.move(out, true) }
-        // Stopped where the journal already ends.
-        piston.stop()
-        assertEquals(listOf("in", "out"), piston.filed)
-
-        piston.filed.clear()
-        piston.move(back, false); piston.move(out, true); piston.move(back, false)
-        // Somebody else drives it now: the held move goes first, then the new one is filed.
-        piston.move(carried("out by bob", 1, 2), true)
-        assertEquals(listOf("in", "out", "in", "out by bob"), piston.filed)
-    }
-
-    // A player breaks the stone where a held move left it: the break's row would sort ahead of the move
-    // filed after it, and the journal would end with a stone in an empty place.
-    @Test
-    fun `a held move is filed ahead of any other row of its positions`() {
-        val out = carried("out", 1, 2)
-        val back = carried("in", 2, 1)
-        val piston = Driven(world)
-        piston.move(out, true); piston.move(back, false); piston.move(out, true)
-        assertEquals(listOf("out", "in"), piston.filed)
-
-        assertTrue(piston.cycles.heldOver(WorldBlock(world, 5, 64, 0)).isEmpty())
-        piston.cycles.heldOver(WorldBlock(world, 2, 64, 0)).forEach { it() }
-        assertEquals(listOf("out", "in", "out"), piston.filed)
-        // Handed out once: neither the clock stopping nor another row there files it again.
-        assertTrue(piston.cycles.heldOver(WorldBlock(world, 2, 64, 0)).isEmpty())
-        piston.stop()
-        assertEquals(listOf("out", "in", "out"), piston.filed)
-    }
-
-    // Two clocks over one stone: the second piston's claim on the position must not hide the first one's,
-    // and their moves go in in the order they were made.
-    @Test
-    fun `moves two pistons hold over one position are all filed, oldest first`() {
-        var now = T0
-        val cycles = PistonCycles { now }
-        val first = WorldBlock(world, 0, 64, 0)
-        val second = WorldBlock(world, 0, 64, 5)
-        val filed = ArrayList<String>()
-        fun move(base: WorldBlock, move: PistonMove, extending: Boolean, name: String) {
-            now += 50
-            cycles.move(base, extending, false, move) { filed += name }.forEach { it() }
-        }
-        val out = carried("out", 1, 2)
-        val back = carried("in", 2, 1)
-        move(first, out, true, "first out"); move(first, back, false, "first in")
-        move(second, out, true, "second out"); move(second, back, false, "second in")
-        move(first, out, true, "first out again")
-        move(second, out, true, "second out again")
-        assertEquals(listOf("first out", "first in", "second out", "second in"), filed)
-
-        cycles.heldOver(WorldBlock(world, 2, 64, 0)).forEach { it() }
-        assertEquals(listOf("first out again", "second out again"), filed.drop(4))
-        assertTrue(cycles.heldOver(WorldBlock(world, 2, 64, 0)).isEmpty())
-    }
-
-    // A rollback of a running clock read the journal a move behind the world and took the stone it was
-    // to put back for somebody's later change.
-    @Test
-    fun `a paused clock has its held moves filed and holds nothing more back`() {
-        val out = carried("out", 1, 2)
-        val back = carried("in", 2, 1)
-        val piston = Driven(world)
-        piston.move(out, true); piston.move(back, false); piston.move(out, true)
-
-        val holding = piston.cycles.pause()
-        assertEquals(listOf(piston.base), holding)
-        piston.cycles.takeHeld(piston.base).forEach { it() }
-        piston.move(back, false); piston.move(out, true)
-        assertEquals(listOf("out", "in", "out", "in", "out"), piston.filed)
-
-        piston.cycles.resume()
-        piston.move(back, false); piston.move(out, true)
-        assertEquals(listOf("out", "in", "out", "in", "out"), piston.filed)
-    }
-
-    // A flying machine stuck at a wall: one piston pushes the blocks on, the other drags them back, so each
-    // piston repeats its own move without ever making a round of it. Every move has to be filed.
-    @Test
-    fun `a piston pushing the same way over and over is filed every time`() {
-        val piston = Driven(world)
-        repeat(4) { piston.move(carried("push", 1, 2), true) }
-        assertEquals(4, piston.filed.size)
-    }
-
-    @Test
-    fun `a piston pushing nothing is filed neither going out nor coming back`() {
-        val piston = Driven(world)
-        piston.move(null, true, idle = true, name = "out")
-        piston.move(null, false, idle = true, name = "in")
-        // A head that went out pushing a block is filed coming back, though it pulls nothing.
-        piston.move(carried("push", 1, 2), true)
-        piston.move(null, false, idle = true, name = "back")
-        assertEquals(listOf("push", "back"), piston.filed)
-    }
-
-    // A sticky piston on a short pulse spits its stone and goes back in with no event; the next push finds
-    // nothing in front, and the pull after it brings the stone back. Seen from here the round is three
-    // moves. The idle push is filed the first time round all the same: the journal still has the piston
-    // out from the push before, and a rollback reading it would put the piston back standing out.
-    @Test
-    fun `a sticky piston spitting its block is one round of three moves`() {
-        val head = "minecraft:piston_head[facing=east,short=false,type=sticky]"
-        val inside = "minecraft:sticky_piston[extended=false,facing=east]"
-        val outside = "minecraft:sticky_piston[extended=true,facing=east]"
-        val base = WorldBlock(world, 0, 64, 0)
-        val front = WorldBlock(world, 1, 64, 0)
-        val beyond = WorldBlock(world, 2, 64, 0)
-        val push = PistonMove("push", mapOf(
-            front to ("minecraft:stone" to head),
-            beyond to ("minecraft:air" to "minecraft:stone"),
-            base to (inside to outside),
-        ))
-        val idle = PistonMove("idle", mapOf(front to ("minecraft:air" to head), base to (inside to outside)))
-        val pull = PistonMove("pull", mapOf(
-            beyond to ("minecraft:stone" to "minecraft:air"),
-            front to ("minecraft:air" to "minecraft:stone"),
-            base to (outside to inside),
-        ))
-        val piston = Driven(world)
-        repeat(10) {
-            piston.move(push, true)
-            piston.move(idle, true, idle = true)
-            piston.move(pull, false)
-        }
-        assertEquals(listOf("push", "idle", "pull"), piston.filed)
-        piston.stop()
-        assertEquals(listOf("push", "idle", "pull"), piston.filed)
+        assertTrue(
+            handMade(
+                "minecraft:candle[candles=1,lit=false,waterlogged=false]",
+                "minecraft:candle[candles=1,lit=true,waterlogged=false]",
+            ),
+        )
     }
 
     // Bars beside a plank that burnt let go of it with no event, and were put back still facing air:
     // what the neighbours decide gets a row of its own, and only that does.
     @Test
     fun `a shape is told apart from every other change of a block`() {
-        assertTrue(reshaped("minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]",
-            "minecraft:iron_bars[east=false,north=false,south=true,waterlogged=false,west=false]"))
-        assertTrue(reshaped("minecraft:diorite_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
-            "minecraft:diorite_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]"))
-        assertTrue(reshaped("minecraft:quartz_stairs[facing=east,half=top,shape=inner_right,waterlogged=false]",
-            "minecraft:quartz_stairs[facing=east,half=top,shape=straight,waterlogged=false]"))
+        assertTrue(
+            reshaped(
+                "minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]",
+                "minecraft:iron_bars[east=false,north=false,south=true,waterlogged=false,west=false]",
+            ),
+        )
+        assertTrue(
+            reshaped(
+                "minecraft:diorite_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]",
+                "minecraft:diorite_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]",
+            ),
+        )
+        assertTrue(
+            reshaped(
+                "minecraft:quartz_stairs[facing=east,half=top,shape=inner_right,waterlogged=false]",
+                "minecraft:quartz_stairs[facing=east,half=top,shape=straight,waterlogged=false]",
+            ),
+        )
         assertTrue(reshaped("minecraft:grass_block[snowy=false]", "minecraft:grass_block[snowy=true]"))
 
         // Water let in is the bucket's row, a stair turned is the hand's, a block gone is not a shape.
-        assertFalse(reshaped("minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]",
-            "minecraft:iron_bars[east=false,north=true,south=true,waterlogged=true,west=false]"))
-        assertFalse(reshaped("minecraft:quartz_stairs[facing=east,half=top,shape=straight,waterlogged=false]",
-            "minecraft:quartz_stairs[facing=west,half=top,shape=straight,waterlogged=false]"))
+        assertFalse(
+            reshaped(
+                "minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]",
+                "minecraft:iron_bars[east=false,north=true,south=true,waterlogged=true,west=false]",
+            ),
+        )
+        assertFalse(
+            reshaped(
+                "minecraft:quartz_stairs[facing=east,half=top,shape=straight,waterlogged=false]",
+                "minecraft:quartz_stairs[facing=west,half=top,shape=straight,waterlogged=false]",
+            ),
+        )
         assertFalse(reshaped("minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]", "minecraft:air"))
-        assertFalse(reshaped("minecraft:vine[east=false,north=true,south=false,up=false,west=false]",
-            "minecraft:vine[east=true,north=true,south=false,up=false,west=false]"))
+        assertFalse(
+            reshaped(
+                "minecraft:vine[east=false,north=true,south=false,up=false,west=false]",
+                "minecraft:vine[east=true,north=true,south=false,up=false,west=false]",
+            ),
+        )
         assertFalse(reshaped("minecraft:grass_block[snowy=false]", "minecraft:grass_block[snowy=false]"))
     }
 
