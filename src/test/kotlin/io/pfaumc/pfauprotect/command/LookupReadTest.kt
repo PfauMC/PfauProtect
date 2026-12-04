@@ -383,6 +383,39 @@ class LookupReadTest : BothPlanes() {
         }
     }
 
+    // A hopper under a chest pulls one item a row, and each pull run folds into one line: a read of four rows a line
+    // left the inspector's third page empty, older lines behind it never reached.
+    @Test
+    fun `paging a container a hopper drains shows every line once, each page full`() {
+        val chest = Container(world, 10, 64, -3, 0)
+        // Out of the area read below, so an area holds the chest's side of each pull alone.
+        val hopper = Container(world, 100, 63, -3, 0)
+        repeat(30) { run ->
+            val ts = T0 + run * 100_000L
+            shared.submit(Transfer(Cause.CONTAINER_ADD, PlayerInv(alice, 0), chest, stone, null, 20, ts))
+            repeat(20) { shared.submit(Transfer(Cause.HOPPER_PULL_CONTAINER, chest, hopper, stone, null, 1, ts + 1000 + it)) }
+        }
+        shared.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val target = LookupTarget(world, 10, 64, -3, "chest at 10 64 -3")
+        fun page(query: LookupQuery) = lookups.pageOf(lookups.find(target, query), query)
+        fun keys(rows: List<LookupRow>) = rows.map { listOf(it.time, it.cause, it.repeats) }
+
+        for (asked in listOf(LookupQuery(part = Part.CONTENTS), LookupQuery(radius = 2))) {
+            val whole = page(asked.copy(rows = 200))
+            assertFalse(whole.more, "$asked")
+            assertEquals(60, whole.rows.size, "$asked")
+            val paged = ArrayList<LookupRow>()
+            var n = 1
+            do {
+                val next = page(asked.copy(rows = 10, page = n++))
+                if (next.more) assertEquals(10, next.rows.size, "$asked page ${n - 1}")
+                paged += next.rows
+            } while (next.more && n < 20)
+            assertEquals(keys(whole.rows), keys(paged), "$asked")
+        }
+    }
+
     // A rollback puts a leaf back counting its distance anew, and a window that ended before the rollback still
     // shows the row as put back: a wither's leaves read as never rolled back.
     @Test
