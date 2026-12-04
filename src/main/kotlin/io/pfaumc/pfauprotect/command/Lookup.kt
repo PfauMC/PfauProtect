@@ -1950,8 +1950,9 @@ class Lookups(
             if (at != null) at.world == world && inBox(at) else box == null && own(it.counterparty).let { mine -> mine == null || mine != own(it.holder) }
         }
         // A block put down drops nothing, so only the places they changed otherwise are read for what fell out.
+        // A read of breaks asks for breaks alone, and the filter below drops every item row it would find.
         val broken = placesOf(rows, { Triple(it.x, it.y, it.z) }, { it.timestamp }) { it.cause != Cause.BLK_PLAYER_PLACE }
-        val dropped = broken.takeUnless { reach.broken != null && query.count }.orEmpty().flatMap { (at, ts) ->
+        val dropped = broken.takeUnless { reach.broken != null }.orEmpty().flatMap { (at, ts) ->
             holdersAt(world, at.first, at.second, at.third).flatMap { ledger.holderPage(it, ts, toTs, reverse = true, limit = LATER_READ).entries }
         }
         // The item rows are cut to the depth as well, and where that cut falls is one more place a read stopped.
