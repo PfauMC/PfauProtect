@@ -293,7 +293,7 @@ internal class Decision(val settled: Settled, val target: String?, val reshaped:
 
 internal fun decide(standing: String, payload: ByteArray?, hasSlots: () -> Boolean, plan: PositionPlan): Decision {
     val settled = settle(standing, plan.steps, plan.origin)
-    val target = settled.back?.before?.let { if (passing(it)) "minecraft:air" else quiet(it) }
+    val target = settled.back?.before?.let { if (backAsAir(it)) "minecraft:air" else quiet(it) }
     // A signal is the neighbours' to set, not the rollback's to put back or to count as a difference.
     val reshaped = target != null && target != quiet(standing)
     // A container standing where it stood keeps what it holds: its contents are the slot

@@ -23,11 +23,14 @@ import io.pfaumc.pfauprotect.storage.BlockChange
 import io.pfaumc.pfauprotect.stub
 import io.pfaumc.pfauprotect.testCodec
 import io.pfaumc.pfauprotect.worldStub
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.piston.PistonMovingBlockEntity
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BedPart
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -426,6 +429,18 @@ class BlockDestructionRulesTest {
         val other = block(moving.setValue(BlockStateProperties.FACING, Direction.UP))
         assertNull(retractingBase(block(head, other)))
         assertNull(retractingBase(block(Blocks.STONE.defaultBlockState(), retracting)))
+    }
+
+    // TNT that catches a piston mid-stroke takes the moving block; the row names what it carried, or a
+    // rollback puts back an invisible block nothing breaks or builds into.
+    @Test
+    fun `a moving block is written down as what it carries`() {
+        val base = (pistonBase(Direction.EAST, sticky = true, extended = false) as CraftBlockData).state
+        val moving = Blocks.MOVING_PISTON.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.EAST)
+        val entity = PistonMovingBlockEntity(BlockPos.ZERO, moving, base, Direction.EAST, false, true)
+
+        assertEquals(base.asBlockData().asString, cargoOf(entity)?.asString)
+        assertNull(cargoOf(null as BlockEntity?))
     }
 
     @Test
