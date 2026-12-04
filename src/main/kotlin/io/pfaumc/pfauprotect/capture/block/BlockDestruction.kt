@@ -59,6 +59,8 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.GrowingPlantBodyBlock
 import net.minecraft.world.level.block.LiquidBlock
 import net.minecraft.world.level.block.LiquidBlockContainer
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.piston.PistonMovingBlockEntity
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.PistonType
 import net.minecraft.world.level.material.FlowingFluid
@@ -441,6 +443,16 @@ internal fun retractingBase(head: Block): Block? {
     if (base.type != Material.MOVING_PISTON) return null
     return base.takeIf { (it.blockData as? Directional)?.facing == data.facing }
 }
+
+/**
+ * What a piston's moving block carries: the block that will stand there once the stroke ends. The moving
+ * block alone is no block anybody built, and put back by a rollback without its block entity it is an
+ * invisible one nothing breaks or builds into. Null for anything else, or a moving block with no entity.
+ */
+internal fun cargoOf(block: Block): BlockData? =
+    if (block !is CraftBlock || block.type != Material.MOVING_PISTON) null else cargoOf(block.level.getBlockEntity(block.position))
+
+internal fun cargoOf(entity: BlockEntity?): BlockData? = (entity as? PistonMovingBlockEntity)?.movedState?.asBlockData()
 
 /**
  * The piston itself, which is the same block before and after and differs only in being extended. Both
@@ -1775,7 +1787,8 @@ class BlockDestructionListener(
         val log = logs.get(world) ?: return
         // An explosion writes plain air over every position it clears, whatever the block was standing
         // in, so the after side is not derived from the fluid the way a break's is.
-        file(log, hit.map { Site(it, it.blockData, AIR) } + extra, cause, by, dropReach = craterReach(hit))
+        val sites = hit.map { block -> cargoOf(block)?.let { Site(block, it, AIR, payload = null) } ?: Site(block, block.blockData, AIR) }
+        file(log, sites + extra, cause, by, dropReach = craterReach(hit))
     }
 
     private fun sitesOf(blocks: List<BlockState>) = blocks.map { snapshot ->

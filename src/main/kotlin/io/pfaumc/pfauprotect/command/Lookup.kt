@@ -1735,8 +1735,10 @@ class Lookups(
         val users = idsOf(query.users)
         var asked = query
         while (true) {
-            val steps = Steps(BOX_STEPS)
-            val found = findAt(target, asked, users, steps).copy(reach = asked.reach)
+            // A budget each: a busy item history that spends them all would leave the block log of the box unread.
+            val itemSteps = Steps(BOX_STEPS)
+            val blockSteps = Steps(BOX_STEPS)
+            val found = findAt(target, asked, users, itemSteps, blockSteps).copy(reach = asked.reach)
             // Strictly newer: the rows of the very millisecond a read stopped in may be only partly read.
             val lines = found.lines.filter { it.timestamp > found.horizon }
             val now = asked.reach ?: if (asked.all) 1 else GROUPED_READ
@@ -1746,7 +1748,7 @@ class Lookups(
                 // A count is of what the read saw; a read that stopped nowhere short saw everything. An area walk out
                 // of steps says where only the plane read first stopped, and deeper it runs out the same: uncut, and
                 // not whole, as before the cut.
-                asked.count || found.horizon == Long.MIN_VALUE || steps.ranOut -> found
+                asked.count || found.horizon == Long.MIN_VALUE || itemSteps.ranOut || blockSteps.ranOut -> found
                 folded(shownOf(lines, asked), asked.all).size > asked.limit * asked.page -> found.copy(lines = lines)
                 // At the read's end the lines are left uncut, and the answer says it is not whole, as byUsers does.
                 deeper <= now -> found.copy(complete = false)
@@ -1757,15 +1759,17 @@ class Lookups(
         }
     }
 
-    private fun findAt(target: LookupTarget, query: LookupQuery, users: Set<UUID>, steps: Steps): Found {
-        val (page, readCut) = read(target, query, steps)
+    private fun findAt(target: LookupTarget, query: LookupQuery, users: Set<UUID>, itemSteps: Steps, blockSteps: Steps): Found {
+        val (page, readCut) = read(target, query, itemSteps)
         val (items, itemCut) = itemLines(page.entries, query)
         // The two planes are read apart and shown together: a position that was placed, blown up and
         // flowed over has a row in each, and read as two lists the order they happened in is lost.
-        val (changes, planesComplete, planeCut) = blockLines(target, query, steps)
+        val (changes, planesComplete, planeCut) = blockLines(target, query, blockSteps)
+        val ranOut = itemSteps.ranOut || blockSteps.ranOut
         Debug.log {
             "  ${page.entries.size} postings (complete ${page.complete}), ${items.size} item and ${changes.size} block lines " +
-                "(complete $planesComplete), steps ${steps.used} of $BOX_STEPS${if (steps.ranOut) " (ran out)" else ""}"
+                "(complete $planesComplete), steps ${itemSteps.used} and ${blockSteps.used} of $BOX_STEPS each" +
+                if (ranOut) " (ran out)" else ""
         }
         val where = heading(target, query)
         val note = "This world's block log is not open.".takeIf { blocks.get(target.world) == null }
@@ -1774,12 +1778,13 @@ class Lookups(
         // weeks old; the players' own index, cut to the box, reaches it. Only then: a player busy elsewhere has
         // more index to step over than a quiet box has rows.
         val short = query.count || folded(shownOf(lines, query), query.all).size <= query.limit * query.page
-        if (steps.ranOut && short && users.isNotEmpty() && query.radius != null && note == null) {
+        val byIndex = users.isNotEmpty() && query.radius != null && note == null
+        if (ranOut && short && byIndex) {
             Debug.log { "  the box walk ran out; reading ${query.users} by their own index, cut to the box" }
             val own = byUsers(listOf(target.world), query, users, target.box(query.radius), where)
             return besideIndex(own, lines, where)
         }
-        val complete = page.complete && planesComplete && !steps.ranOut
+        val complete = page.complete && planesComplete && !ranOut
         return Found(lines, complete, where, note, horizon = maxOf(readCut, itemCut, planeCut))
     }
 
@@ -2079,9 +2084,16 @@ class Lookups(
         // A page about a place gives its coordinates in the heading, apart, in their own colour and the way there.
         // One read world-wide, or an entity's story around where it stands, only names its world; a player's hands
         // are read in every world and name none.
-        val place = if (query.global || query.players.isNotEmpty() || !pages) null
-        else Ui.coordinates(target.world, target.x, target.y, target.z, query.teleports, query.hide)
-        val title = if (place != null || query.players.isNotEmpty()) where else where.append(Ui.text(" · ${Ui.worldName(target.world)}", Ui.MUTED))
+        val place = if (query.global || query.players.isNotEmpty() || !pages) {
+            null
+        } else {
+            Ui.coordinates(target.world, target.x, target.y, target.z, query.teleports, query.hide)
+        }
+        val title = if (place != null || query.players.isNotEmpty()) {
+            where
+        } else {
+            where.append(Ui.text(" · ${Ui.worldName(target.world)}", Ui.MUTED))
+        }
         val placed = place?.let { title.append(Ui.text(" ")).append(it) } ?: title
         if (query.count) {
             val kept = query.rolledBack?.let { wanted -> found.filter { it.undone == wanted } } ?: found
@@ -2091,27 +2103,45 @@ class Lookups(
         }
         val page = paged(found, query)
         val lines = page.runs
-        // Only a limit the parser takes is worth suggesting; at the top already, only a smaller area helps.
+        // Only one place reads as deep as its page asks, so only there does a larger limit: help, and only one the
+        // parser takes. A radius and a player's history stop at a budget of steps no limit: raises: a smaller radius
+        // (one of 2 or less is read by position), a narrower time: or user: is what leaves them less to step over.
         val wider = minOf(query.limit * 4, MAX_LIMIT)
+        val deeper = query.radius == null && !query.global && query.players.isEmpty() && wider > query.limit
         val stopped = tr(
-            "the read stopped before the whole area was seen; narrow the radius",
-            "чтение остановилось раньше, чем увидело всю область; сузь радиус",
-        ) + if (wider == query.limit) "" else tr(" or ask for more with limit:$wider", " или запроси больше через limit:$wider")
+            "the read stopped before the whole history was seen",
+            "чтение остановилось раньше, чем увидело всю историю",
+        ) + when {
+            deeper -> tr("; ask for more with limit:$wider", "; запроси больше через limit:$wider")
+            query.radius != null -> tr("; narrow the radius, time: or user:", "; сузь радиус, time: или user:")
+            else -> tr("; narrow it with time:", "; сузь его через time:")
+        }
         if (lines.isEmpty()) {
-            val why = if (complete) tr("nothing recorded", "ничего не записано") else tr("nothing matched, but ", "ничего не найдено, но ") + stopped
-            sender.sendMessage(Component.text().append(Ui.text("PfauProtect · ", Ui.FAINT)).append(placed).append(Ui.text(" — $why", Ui.MUTED)).build())
+            val why = if (complete) {
+                tr("nothing recorded", "ничего не записано")
+            } else {
+                tr("nothing matched, but ", "ничего не найдено, но ") + stopped
+            }
+            sender.sendMessage(
+                Component.text().append(Ui.text("PfauProtect · ", Ui.FAINT)).append(placed).append(Ui.text(" — $why", Ui.MUTED)).build(),
+            )
             return
         }
         // Every line of a lookup of one place happened there, which the heading already says; a line's own mark is
         // left only where it happened somewhere else, as the other end of a movement can.
         val here = WorldBlock(target.world, target.x, target.y, target.z).takeIf { place != null && (query.radius ?: 0) == 0 }
+
+        // Whether an event's command must carry a token rather than coordinates.
+        fun pinned(event: EventRef) = query.hide || query.atWorld != null || event.elsewhere(target.world)
         val drawn = lines.map { run ->
             val line = run.first
             var out = line.draw(run.amount, run.rows, query.hide, run.twins)
             val event = line.event?.takeIf { run.rows == 1 }
             // Struck through for the eye, said in words for the console, which cannot see the line drawn.
             val back = if (line.undone) arrayOf(tr("rolled back", "откачено")) else emptyArray()
-            if (line.undone) out = if (sender is Player) out.decorate(TextDecoration.STRIKETHROUGH) else out.append(Ui.text("  (${back[0]})", Ui.FAINT))
+            if (line.undone) {
+                out = if (sender is Player) out.decorate(TextDecoration.STRIKETHROUGH) else out.append(Ui.text("  (${back[0]})", Ui.FAINT))
+            }
             out = when {
                 run.rows > 1 -> Ui.hover(out, *back, tr("${run.rows} in a row; #all shows each", "${run.rows} подряд; #all покажет каждое"))
                 line.undone && sender is Player -> Ui.hover(out, *back)
@@ -2124,8 +2154,8 @@ class Lookups(
                 event == null -> null
                 // A command typed from here must keep the world a token pinned, even for a reader of coordinates, and
                 // with the setting on carry a token for every reader: the click is logged in chat.
-                query.rollbacks -> undo(event, query.dialog, Settings.hideCoordinates || query.hide || query.atWorld != null || event.elsewhere(target.world))
-                sender !is Player -> event.text(query.hide || query.atWorld != null || event.elsewhere(target.world))?.let { Ui.text(it, Ui.FAINT) }
+                query.rollbacks -> undo(event, query.dialog, Settings.hideCoordinates || pinned(event))
+                sender !is Player -> event.text(pinned(event))?.let { Ui.text(it, Ui.FAINT) }
                 else -> null
             }
             if (mark != null) out = out.append(Ui.text("  ")).append(mark)
@@ -2139,7 +2169,11 @@ class Lookups(
         val more = page.more
         val notes = when {
             // An entity's own story has no command to ask for its next page by; it can only say there is more.
-            !pages -> if (more || !complete) listOf(Ui.text(tr("  … older rows are cut off", "  … старые строки обрезаны"), Ui.MUTED)) else emptyList()
+            !pages -> if (more || !complete) {
+                listOf(Ui.text(tr("  … older rows are cut off", "  … старые строки обрезаны"), Ui.MUTED))
+            } else {
+                emptyList()
+            }
             // The next page starts past every row matched so far and would be empty: only a narrower or a
             // bigger read sees what the cut hid.
             !more && !complete -> listOf(Ui.text("  … $stopped", Ui.MUTED))
