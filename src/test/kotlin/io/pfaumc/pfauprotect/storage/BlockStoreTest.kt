@@ -1,8 +1,8 @@
 package io.pfaumc.pfauprotect.storage
 import io.pfaumc.pfauprotect.AIR
-import io.pfaumc.pfauprotect.STONE
-import io.pfaumc.pfauprotect.DIRT
 import io.pfaumc.pfauprotect.BothPlanes
+import io.pfaumc.pfauprotect.DIRT
+import io.pfaumc.pfauprotect.STONE
 import io.pfaumc.pfauprotect.T0
 import io.pfaumc.pfauprotect.alice
 import io.pfaumc.pfauprotect.bob
@@ -15,7 +15,6 @@ import io.pfaumc.pfauprotect.model.EntityKind
 import io.pfaumc.pfauprotect.model.PlayerInv
 import io.pfaumc.pfauprotect.model.Transfer
 import io.pfaumc.pfauprotect.model.Void
-import org.rocksdb.RocksDBException
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -23,24 +22,20 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rocksdb.RocksDBException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
 
 private const val WATER = "minecraft:water"
 private const val STAIRS = "minecraft:oak_stairs[facing=north]"
+private const val ORE = "minecraft:diamond_ore"
 
 class BlockStoreTest : BothPlanes() {
     private val root: Path get() = dir.resolve("blocks")
 
-    private fun placed(
-        x: Int,
-        y: Int,
-        z: Int,
-        before: String? = AIR,
-        after: String? = STONE,
-        ts: Long = T0,
-    ) = BlockChange(x, y, z, before, after, Cause.BLK_PLAYER_PLACE, ts, actor = alice)
+    private fun placed(x: Int, y: Int, z: Int, before: String? = AIR, after: String? = STONE, ts: Long = T0) =
+        BlockChange(x, y, z, before, after, Cause.BLK_PLAYER_PLACE, ts, actor = alice)
 
     private fun BlockLog.rowsAt(x: Int, y: Int, z: Int) = at(x, y, z, 0, Long.MAX_VALUE, limit = 100, reverse = false)
 
@@ -197,7 +192,10 @@ class BlockStoreTest : BothPlanes() {
             ),
             bare.copy(death = "minecraft:mob_attack", via = "minecraft:wolf") to deathValue,
             bare to deathValue.copyOf(deathValue.size - 2).also { it[0] = 0x90.toByte() },
-            bare.copy(death = "minecraft:fall") to deathValue.copyOf().also { it[it.size - 2] = 0x01; it[it.size - 1] = 0 },
+            bare.copy(death = "minecraft:fall") to deathValue.copyOf().also {
+                it[it.size - 2] = 0x01
+                it[it.size - 1] = 0
+            },
             bare.copy(via = "minecraft:wolf") to deathValue.copyOf().also { it[it.size - 2] = 0 },
         )
         for ((row, bytes) in shapes) {
@@ -294,7 +292,7 @@ class BlockStoreTest : BothPlanes() {
                     Confidence.INFERRED, alice, before = nbt, drops = listOf(drop),
                 ),
                 placed(5, 64, 6, ts = T0),
-            )
+            ),
         )
         log.drain()
 
@@ -316,7 +314,9 @@ class BlockStoreTest : BothPlanes() {
     @Test
     fun `a death is found by its victim but is not the victim's own doing`() {
         log.submit(listOf(EntityChange(5, 64, 6, EntityKind.PLAYER_DIED, Cause.PLAYER_DIED, "minecraft:player", alice, T0)))
-        log.submit(listOf(EntityChange(5, 64, 7, EntityKind.PLAYER_DIED, Cause.PLAYER_KILLED, "minecraft:player", alice, T0 + 1, actor = bob)))
+        log.submit(
+            listOf(EntityChange(5, 64, 7, EntityKind.PLAYER_DIED, Cause.PLAYER_KILLED, "minecraft:player", alice, T0 + 1, actor = bob)),
+        )
         log.drain()
 
         val found = log.byActor(alice, 0, Long.MAX_VALUE, 10, 100, { true }) { true }
@@ -398,7 +398,11 @@ class BlockStoreTest : BothPlanes() {
     @Test
     fun `a base from before the chunk-time index is indexed on its first open`() {
         log.submit(listOf(placed(7, 64, 7, ts = T0)))
-        log.submit(listOf(EntityChange(7, 65, 7, EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), T0 + 1, actor = alice)))
+        log.submit(
+            listOf(
+                EntityChange(7, 65, 7, EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), T0 + 1, actor = alice),
+            ),
+        )
         log.drain()
         val current = whileClosed { base ->
             storedSchemaOf(base).also {
@@ -424,8 +428,10 @@ class BlockStoreTest : BothPlanes() {
             log.drain()
             whileClosed {}
         }
-        fun entity(at: List<Int>, ts: Long) =
-            EntityChange(at[0], at[1] + 1, at[2], EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), ts, actor = alice)
+        fun entity(at: List<Int>, ts: Long) = EntityChange(
+            at[0], at[1] + 1, at[2], EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), ts,
+            actor = alice,
+        )
 
         for (half in spots.chunked(spots.size / 2)) {
             log.submit(half.map { (x, y, z) -> placed(x, y, z, ts = T0) })
@@ -460,7 +466,12 @@ class BlockStoreTest : BothPlanes() {
         assertEquals(spots.toSet() + newEntities, log.touchedBy(alice, 0, Long.MAX_VALUE, 1_000).positions)
         assertEquals(0 to 0, log.purgeBefore(cutoff, dryRun = true))
         // And the chunk-time index: an entry for every row left and none for a row purged.
-        whileClosed { base -> assertEquals(rawRowsOf(base, "rows").size + rawRowsOf(base, "entities").size, rawRowsOf(base, "by_chunk").size) }
+        whileClosed { base ->
+            assertEquals(
+                rawRowsOf(base, "rows").size + rawRowsOf(base, "entities").size,
+                rawRowsOf(base, "by_chunk").size,
+            )
+        }
     }
 
     // The ledger's writer meets a player in a transaction it then has to drop. A block writer has already
@@ -474,7 +485,7 @@ class BlockStoreTest : BothPlanes() {
                 Transfer(Cause.CONTAINER_ADD, PlayerInv(bob, 0), Void, form, null, 1, T0),
                 // Above any world, so this posting has no key and the whole transaction is dropped.
                 Transfer(Cause.CONTAINER_ADD, Void, Container(world, 0, 99_999, 0, 0), form, null, 1, T0),
-            )
+            ),
         )
         shared.drain()
         log.submit(listOf(placed(3, 64, 3).copy(actor = bob)))
@@ -548,7 +559,7 @@ class BlockStoreTest : BothPlanes() {
                 placed(2, 64, 1, before = null),
                 placed(3, 64, 1, after = null),
                 placed(4, 64, 1, after = DIRT),
-            )
+            ),
         )
         log.drain()
 
@@ -565,7 +576,7 @@ class BlockStoreTest : BothPlanes() {
                 placed(100, 64, -200),
                 placed(104, 70, -200, after = STAIRS),
                 placed(120, 64, -200, after = DIRT),
-            )
+            ),
         )
         log.drain()
 
@@ -588,7 +599,7 @@ class BlockStoreTest : BothPlanes() {
             listOf(
                 BlockChange(0, 64, 0, AIR, WATER, Cause.BLK_LIQUID_FORM, T0),
                 BlockChange(0, 64, 0, WATER, STONE, Cause.BLK_PISTON_EXTEND, T0),
-            )
+            ),
         )
         log.drain()
 
@@ -643,8 +654,13 @@ class BlockStoreTest : BothPlanes() {
         val box = Box(2, 10, 60, 66, 0, 10)
         val all = inside.flatMap { (x, y, z) -> log.rowsAt(x, y, z) }.sortedByDescending { it.timestamp }
 
-        fun newest(wanted: Int, steps: Steps = Steps(1000), from: Long = 0, to: Long = Long.MAX_VALUE, keep: (BlockRow) -> Boolean = { true }) =
-            log.newestInBox(box, from, to, wanted, steps, keep) { true }
+        fun newest(
+            wanted: Int,
+            steps: Steps = Steps(1000),
+            from: Long = 0,
+            to: Long = Long.MAX_VALUE,
+            keep: (BlockRow) -> Boolean = { true },
+        ) = log.newestInBox(box, from, to, wanted, steps, keep) { true }
 
         assertEquals(all.take(7), newest(7).blocks)
         assertEquals(all, newest(100).blocks)
@@ -727,6 +743,50 @@ class BlockStoreTest : BothPlanes() {
         assertEquals(listOf(2 to 5), newest.map { it.x to it.z })
     }
 
+    // A moderator's radius 1 with a rare filter in a busy chunk: the index walk stepped over the whole chunk's
+    // history, ran out of steps and sent them after a limit: that changed nothing. Read by position, the box
+    // costs its own rows: the old diamond row under a thousand newer changes beside it is found, and whole.
+    @Test
+    fun `a small box in a busy chunk reads only its own positions`() {
+        val cow = UUID.randomUUID()
+        log.submit(listOf(BlockChange(5, 64, 5, ORE, AIR, Cause.BLK_PLAYER_BREAK, T0, actor = alice)))
+        log.submit(
+            listOf(EntityChange(5, 64, 5, EntityKind.REMOVED, Cause.BLK_TNT, "minecraft:cow", cow, T0 + 1, Confidence.INFERRED, alice)),
+        )
+        repeat(1000) { log.submit(listOf(placed(8 + it % 8, 64, it / 8 % 16, ts = T0 + 10 + it))) }
+        log.submit(listOf(BlockChange(5, 64, 5, AIR, ORE, Cause.ROLLBACK, T0 + 2000)))
+        log.drain()
+        val box = Box(4, 6, 63, 65, 4, 6)
+
+        val page = log.newestInBox(box, 0, Long.MAX_VALUE, 1, Steps(200), { it.cause == Cause.BLK_PLAYER_BREAK }) { false }
+        val causes = page.blocks.map { it.cause }
+        assertEquals(listOf(Cause.ROLLBACK, Cause.BLK_PLAYER_BREAK), causes, "the rollback comes back beside the row it marks")
+        assertTrue(page.complete)
+        assertEquals(emptyList<EntityRow>(), page.entities)
+        // Both planes in one order, by time: the cow's row is the newest the filter keeps.
+        val both = log.newestInBox(box, 0, Long.MAX_VALUE, 1, Steps(200), { it.cause != Cause.ROLLBACK }) { true }
+        assertEquals(listOf(cow), both.entities.map { it.uuid })
+        assertEquals(listOf(Cause.ROLLBACK), both.blocks.map { it.cause })
+        assertFalse(both.complete, "the diamond row is left for the next page")
+    }
+
+    // A busy position the walk meets first in the box spends the steps on its old rows only if it is read alone:
+    // walked together, a cut still leaves the box's newest rows, the one change elsewhere among them.
+    @Test
+    fun `a small box cut short keeps its newest rows`() {
+        repeat(50) {
+            val (before, after) = if (it % 2 == 0) AIR to STONE else STONE to AIR
+            log.submit(listOf(placed(4, 63, 4, before, after, ts = T0 + it)))
+        }
+        log.submit(listOf(placed(6, 65, 6, ts = T0 + 100)))
+        log.drain()
+
+        val page = log.newestInBox(Box(4, 6, 63, 65, 4, 6), 0, Long.MAX_VALUE, 100, Steps(5), { true }) { true }
+        assertEquals(6 to T0 + 100, page.blocks.first().let { it.x to it.timestamp })
+        assertEquals(page.blocks.sortedByDescending { it.timestamp }, page.blocks)
+        assertFalse(page.complete)
+    }
+
     // The second change is behind the world's newest time and its position's first row is not on disk yet,
     // only in the batch being built.
     @Test
@@ -735,7 +795,7 @@ class BlockStoreTest : BothPlanes() {
             listOf(
                 placed(3, 64, 3, before = AIR, after = STONE, ts = T0 + 100),
                 placed(3, 64, 3, before = STONE, after = DIRT, ts = T0),
-            )
+            ),
         )
         log.drain()
 
