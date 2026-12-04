@@ -974,6 +974,25 @@ class LookupReadTest : BothPlanes() {
         assertTrue(back.single().contains("\ncontainer_remove}"), "$back")
     }
 
+    // `rolledback:` filters lines after the read: thefts given back behind sixty newer pulls are past the first read,
+    // which kept none of its lines, and the read goes deeper rather than answer with nothing.
+    @Test
+    fun `rolledback reads past newer rows that were not given back`() {
+        val chest = Container(world, 10, 64, -3, 0)
+        repeat(5) { shared.submit(Transfer(Cause.CONTAINER_REMOVE, chest, PlayerInv(alice, 0), stone, null, 1, T0 + it * 100_000L)) }
+        shared.drain()
+        shared.holderEntries(chest, 0, Long.MAX_VALUE).forEachIndexed { i, theft ->
+            shared.submit(Transfer(Cause.ROLLBACK, Void, chest, stone, null, 1, T0 + 1_000_000 + i, reverts = listOf(theft.ref)))
+        }
+        val hopper = Container(world, 100, 63, -3, 0)
+        repeat(60) { shared.submit(Transfer(Cause.HOPPER_PULL_CONTAINER, chest, hopper, stone, null, 1, T0 + 2_000_000 + it * 100_000L)) }
+        shared.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val query = LookupQuery(part = Part.CONTENTS, rows = 10, rolledBack = true)
+        val page = lookups.pageOf(lookups.find(LookupTarget(world, 10, 64, -3, "chest at 10 64 -3"), query), query)
+        assertEquals(5, page.rows.sumOf { it.repeats }, "${page.rows}")
+    }
+
     // A lookup of one place leaves out the place it is about on its lines, but not the other end of a movement:
     // a hopper fed from a chest elsewhere still says where the chest stands.
     @Test

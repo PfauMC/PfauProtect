@@ -1736,7 +1736,11 @@ class Lookups(
             val shown = shownOf(found.lines, asked)
             // In Long: a page typed far enough out overflows an Int to zero.
             val deeper = minOf(asked.reach * DEEPER.toLong(), MAX_FETCH / (asked.limit.toLong() * asked.page)).toInt()
-            val whole = asked.count || asked.all || steps.ranOut || shown.size <= asked.wanted || deeper <= asked.reach ||
+            // Counted before `rolledback:` and with the item rows a block line took into its hover: what the read kept,
+            // which is under `wanted` only when it reached the end. Counted after, a page of rows given back behind
+            // newer ones that were not stopped at zero lines with the rows it looks for still unread.
+            val read = found.lines.sumOf { 1 + it.twins.size }
+            val whole = asked.count || asked.all || steps.ranOut || read <= asked.wanted || deeper <= asked.reach ||
                 folded(shown, false).size > asked.limit * asked.page
             if (whole) return found
             asked = asked.copy(reach = deeper)
