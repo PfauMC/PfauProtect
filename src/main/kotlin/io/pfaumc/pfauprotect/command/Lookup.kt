@@ -1739,8 +1739,10 @@ class Lookups(
             val itemSteps = Steps(BOX_STEPS)
             val blockSteps = Steps(BOX_STEPS)
             val found = findAt(target, asked, users, itemSteps, blockSteps).copy(reach = asked.reach)
-            // Strictly newer: the rows of the very millisecond a read stopped in may be only partly read.
-            val lines = found.lines.filter { it.timestamp > found.horizon }
+            // Strictly newer: the rows of the very millisecond a read stopped in may be only partly read. And newer by
+            // the reach of withTwins as well: an item line just above where a read stopped may belong to a block row
+            // just below it, which a deeper read takes it into, moving every run after it.
+            val lines = found.lines.filter { it.timestamp > found.horizon + TWIN_MILLIS }
             val now = asked.reach ?: if (asked.all) 1 else GROUPED_READ
             // In Long: a page typed far enough out overflows an Int to zero.
             val deeper = minOf(now * DEEPER.toLong(), MAX_FETCH / (asked.limit.toLong() * asked.page)).toInt()

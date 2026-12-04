@@ -990,6 +990,35 @@ class LookupReadTest : BothPlanes() {
         assertTrue(back.single().contains("\ncontainer_remove}"), "$back")
     }
 
+    // A placement's item leaves the hand after its block row. A read whose block plane stopped between the two shows the
+    // item as a line of its own, and the deeper read of the next page takes it into the block line's hover: the runs
+    // after it moved by one, a line left out between the pages and the item shown twice.
+    @Test
+    fun `a placement's item near where a read stopped keeps the pages whole`() {
+        val at = WorldBlock(world, 10, 64, -3)
+        log.submit(listOf(BlockChange(10, 64, -3, AIR, STONE, Cause.BLK_PLAYER_PLACE, T0, actor = alice)))
+        shared.submit(Transfer(Cause.BLOCK_PLACE, PlayerInv(alice, 1), at, stone, null, 1, T0 + 600, actor = alice))
+        repeat(130) { log.submit(listOf(BlockChange(10, 64, -3, STONE, AIR, Cause.BLK_TNT, T0 + 1 + it))) }
+        val chest = Container(world, 10, 64, -3, 0)
+        repeat(3) { shared.submit(Transfer(Cause.CONTAINER_ADD, PlayerInv(alice, 0), chest, stone, null, 1, T0 + 100_000L * (it + 1))) }
+        log.drain()
+        shared.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val target = LookupTarget(world, 10, 64, -3, "stone at 10 64 -3")
+        fun page(query: LookupQuery) = lookups.pageOf(lookups.find(target, query), query)
+        fun keys(rows: List<LookupRow>) = rows.map { listOf(it.time, it.cause, it.repeats) }
+
+        val whole = page(LookupQuery(rows = 200))
+        assertFalse(whole.more)
+        val paged = ArrayList<LookupRow>()
+        var n = 1
+        do {
+            val next = page(LookupQuery(rows = 2, page = n++))
+            paged += next.rows
+        } while (next.more && n < 20)
+        assertEquals(keys(whole.rows), keys(paged))
+    }
+
     // `rolledback:` filters lines after the read: thefts given back behind sixty newer pulls are past the first read,
     // which kept none of its lines, and the read goes deeper rather than answer with nothing.
     @Test
