@@ -91,11 +91,6 @@
     <ID>MaxLineLength:BlockDestructionTest.kt:BlockDestructionTest$listener.onEntityExplode(EntityExplodeEvent(source, Location(ground, x + 0.5, 64.0, 0.5), mutableListOf(blockStub(world, x, 64, 0, dirt)), 1f, ExplosionResult.DESTROY))</ID>
     <ID>MaxLineLength:BlockDestructionTest.kt:BlockDestructionTest$val creeper = stub(Creeper::class.java, mapOf("getType" to EntityType.CREEPER, "getTarget" to player(alice), "getUniqueId" to UUID.randomUUID()), lenient = true)</ID>
     <ID>MaxLineLength:BlockDestructionTest.kt:BlockDestructionTest$val grass = blockStub(world, 2, 64, 0, Blocks.GRASS_BLOCK.defaultBlockState().asBlockData(), mapOf(BlockFace.EAST to blockStub(world, 3, 64, 0, airData)))</ID>
-    <ID>MaxLineLength:BlockStoreTest.kt:BlockStoreTest$EntityChange(at[0], at[1] + 1, at[2], EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), ts, actor = alice)</ID>
-    <ID>MaxLineLength:BlockStoreTest.kt:BlockStoreTest$fun</ID>
-    <ID>MaxLineLength:BlockStoreTest.kt:BlockStoreTest$log.submit(listOf(EntityChange(5, 64, 7, EntityKind.PLAYER_DIED, Cause.PLAYER_KILLED, "minecraft:player", alice, T0 + 1, actor = bob)))</ID>
-    <ID>MaxLineLength:BlockStoreTest.kt:BlockStoreTest$log.submit(listOf(EntityChange(7, 65, 7, EntityKind.REMOVED, Cause.ENTITY_KILLED, "minecraft:cow", UUID.randomUUID(), T0 + 1, actor = alice)))</ID>
-    <ID>MaxLineLength:BlockStoreTest.kt:BlockStoreTest$whileClosed { base -&gt; assertEquals(rawRowsOf(base, "rows").size + rawRowsOf(base, "entities").size, rawRowsOf(base, "by_chunk").size) }</ID>
     <ID>MaxLineLength:CodecTest.kt:CodecTest$assertEquals(withSpot.copy(damage = null), EntryCodec.decodeOrNull(key, EntryCodec.value(withSpot.copy(damage = null), registries), registries))</ID>
     <ID>MaxLineLength:ConfiscationTest.kt:ConfiscationTest$assertEquals(mapOf((Carrier(bob) to 1L) to 7, (Carrier(bob) to 2L) to 5, (Carrier(alice) to 1L) to 6), merged.mapValues { it.value.qty })</ID>
     <ID>MaxLineLength:ConfiscationTest.kt:ConfiscationTest$assertEquals(mapOf((Carrier(charlie) to id(diamond)) to 1), owed(moves(inward = false, outward = true)).filterKeys { it.second == id(diamond) })</ID>

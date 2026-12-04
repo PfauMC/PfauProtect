@@ -11,7 +11,6 @@
     <ID>ComplexCondition:Lookup.kt:!all &amp;&amp; hit != null &amp;&amp; first != null &amp;&amp; first.victim == hit.victim &amp;&amp; first.confidence == hit.confidence &amp;&amp; run.first.kind == line.kind &amp;&amp; run.first.player == line.player &amp;&amp; run.first.text == line.text &amp;&amp; run.oldest - line.timestamp &lt;= FOLD_MILLIS</ID>
     <ID>ComplexCondition:Lookup.kt:!all &amp;&amp; run != null &amp;&amp; run.first.same == line.same &amp;&amp; run.first.undone == line.undone &amp;&amp; run.oldest - line.timestamp &lt;= FOLD_MILLIS</ID>
     <ID>ComplexCondition:Lookup.kt:!crossing.containers &amp;&amp; (other is Container || other is PlayerEnder || other is MenuSlot)</ID>
-    <ID>ComplexCondition:Lookup.kt:Lookups$steps.ranOut &amp;&amp; short &amp;&amp; users.isNotEmpty() &amp;&amp; query.radius != null &amp;&amp; note == null</ID>
     <ID>ComplexCondition:Lookup.kt:RowFilter$!(kind || caused(cause)) || amount != null || event != null &amp;&amp; eventId != event</ID>
     <ID>ComplexCondition:Lookup.kt:RowFilter$actions != null &amp;&amp; !(rollback &amp;&amp; shape) &amp;&amp; actions.none { group -&gt; group.all(seen.acts) }</ID>
     <ID>ComplexCondition:Lookup.kt:date == null &amp;&amp; clock == null || parts.size == 2 &amp;&amp; (date == null || clock == null)</ID>
@@ -255,7 +254,6 @@
     <ID>MagicNumber:Api.kt:Api$4</ID>
     <ID>MagicNumber:BlockDestruction.kt:BlockDestructionListener$4</ID>
     <ID>MagicNumber:BlockMechanisms.kt:BlockMechanismListener$0.5</ID>
-    <ID>MagicNumber:BlockStore.kt:BlockLog$12</ID>
     <ID>MagicNumber:BlockStore.kt:BlockLog$3</ID>
     <ID>MagicNumber:BlockStore.kt:BlockLog$4</ID>
     <ID>MagicNumber:BlockStore.kt:BlockLog$5</ID>
@@ -645,12 +643,6 @@
     <ID>MaxLineLength:Attribution.kt:Attribution$val confidence = if (row.confidence == Confidence.NEARBY || row.confidence == Confidence.AGGRO) row.confidence else Confidence.INFERRED</ID>
     <ID>MaxLineLength:BlockCodec.kt:EntityCodec$val death = if (version == WITH_DEATH) v.varInt().takeIf { it &gt; 0 }?.let { names.keyOf(RegistryNamespace.DAMAGE_TYPE, it - 1) } else null</ID>
     <ID>MaxLineLength:BlockMechanisms.kt:BlockMechanismListener$slotRow(true, containerAt(block, FURNACE_RESULT_SLOT), Void, result, event.result.amount, Cause.SMELT, timestamp, Kind.MUTATE)</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLog$db</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLog$db.forEachRow(entitiesCf) { key, _ -&gt; if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, ENTITY_PLANE), NOTHING) }</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLog$db.forEachRow(rowsCf) { key, _ -&gt; if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, BLOCK_PLANE), NOTHING) }</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLog$require</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLog$val</ID>
-    <ID>MaxLineLength:BlockStore.kt:BlockLogs$return logs.computeIfAbsent(world) { BlockLog(dirOf(it), shared, { changes -&gt; watch(it, changes) }) { change -&gt; keeps(it, change) } }</ID>
     <ID>MaxLineLength:ChatLog.kt:BookEdit$"$book$FIELD${clean(title.orEmpty())}" + pages.joinToString("") { "$PAGE${it.number}$FIELD${clean(it.before)}$FIELD${clean(it.after)}" }</ID>
     <ID>MaxLineLength:Confiscation.kt:Confiscations$for (slot in 0 until ender.size) left -= drainBox(ender.getItem(slot), form, left, now, actor, direct) { ender.setItem(slot, it) }</ID>
     <ID>MaxLineLength:Confiscation.kt:Confiscations$for (slot in 0 until inventory.size) left -= drainBox(inventory.getItem(slot), form, left, now, actor, direct) { inventory.setItem(slot, it) }</ID>
@@ -701,7 +693,6 @@
     <ID>MaxLineLength:Lookup.kt:LookupArgument$val keys = said.mapNotNullTo(HashSet()) { word -&gt; Param.of(word.substringBefore(':')).takeIf { ':' in word &amp;&amp; it !in REPEATABLE } }</ID>
     <ID>MaxLineLength:Lookup.kt:LookupQuery$return</ID>
     <ID>MaxLineLength:Lookup.kt:LookupQuery$return (listOf("/pp", subcommand) + kept + pinned + listOfNotNull(asOf?.let { "asof:$it" }, part.word?.let { "part:$it" }) + "page:$page").joinToString(" ")</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$!pages -&gt; if (more || !complete) listOf(Ui.text(tr(" … older rows are cut off", " … старые строки обрезаны"), Ui.MUTED)) else emptyList()</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$Component.text().append(Ui.text(" ")).append(verb(key.first).color(Ui.MUTED)).append(Ui.text(" ")).append(item(key.second, amount)).build()</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$Ui.hover(Ui.text(tr("lightning", "молния"), Ui.MUTED), tr("weather: a natural strike, no player", "гроза: природный удар, игрок ни при чём"))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$confidence = "fact"</ID>
@@ -710,7 +701,6 @@
     <ID>MaxLineLength:Lookup.kt:Lookups$if</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$if (!complete) sender.sendMessage(Ui.text(tr(" … the read stopped early; these are counts of what it saw", " … чтение остановилось раньше; это сводка прочитанного"), Ui.MUTED))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$if (at != null) at.world == world &amp;&amp; inBox(at) else box == null &amp;&amp; own(it.counterparty).let { mine -&gt; mine == null || mine != own(it.holder) }</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$if (line.undone) out = if (sender is Player) out.decorate(TextDecoration.STRIKETHROUGH) else out.append(Ui.text(" (${back[0]})", Ui.FAINT))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$is Container -&gt; Ui.hover(Ui.text(tr("container", "контейнер"), Ui.MUTED), placeText(holder.world, holder.x, holder.y, holder.z, hide), tr("slot ${holder.slot}", "слот ${holder.slot}"))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$is Container -&gt; if (hide) HolderRef("container", slot = holder.slot, place = Places.text(holder.world, holder.x, holder.y, holder.z)) else HolderRef("container", null, Ui.worldName(holder.world), holder.x, holder.y, holder.z, holder.slot)</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$is EntitySlot</ID>
@@ -722,12 +712,9 @@
     <ID>MaxLineLength:Lookup.kt:Lookups$opens(thing.build().hoverEvent(HoverEvent.showText(hover.build())), row.payloadBefore, row.payloadAfter, change.sign == "-", rows)</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$own.maxOfOrNull { read -&gt; stoppedAt(read.blocks.map { it.timestamp } + read.entities.map { it.timestamp }, read.blocks.size + read.entities.size &gt; depth || !read.complete) } ?: Long.MIN_VALUE</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$private</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$query.rollbacks -&gt; undo(event, query.dialog, Settings.hideCoordinates || query.hide || query.atWorld != null || event.elsewhere(target.world))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$return</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$return query.copy(causes = named.flatMap { it.reads }.toSet(), kinds = named.flatMap { it.kinds }.toSet(), actions = groups, steal = false)</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$row.copy(action = actionOf(change.sign), confidence = source.confidence.name.lowercase(), thing = change.from, thingAfter = change.to, via = pressed?.first)</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$sender !is Player -&gt; event.text(query.hide || query.atWorld != null || event.elsewhere(target.world))?.let { Ui.text(it, Ui.FAINT) }</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(Component.text().append(Ui.text("PfauProtect · ", Ui.FAINT)).append(placed).append(Ui.text(" — $why", Ui.MUTED)).build())</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(Component.text().append(Ui.text(tr("Count of ${found.size} rows: ", "Сводка, строк ${found.size}: "), Ui.FAINT)).append(where).build())</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$sender.sendMessage(row(Ui.text(" $n", Ui.MUTED), Ui.hover(verb(key.first), key.first.name.lowercase()), who(key.second, Confidence.FACT)))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$tr("${row.drops.size} items fell out", "выпало предметов: ${row.drops.size}").takeIf { row.kind != EntityKind.DROPPED &amp;&amp; row.drops.isNotEmpty() }</ID>
@@ -738,8 +725,6 @@
     <ID>MaxLineLength:Lookup.kt:Lookups$val query = LookupQuery(teleports = canTeleport(sender), hide = Places.hidden(sender), rollbacks = sender is Player &amp;&amp; sender.hasPermission(ROLLBACK_PERMISSION))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$val rows = blocks.get(chest.world)?.at(chest.x, chest.y, chest.z, 0, Long.MAX_VALUE, limit = PLACER_READ, reverse = true).orEmpty()</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$val same = "i ${entry.cause} $who ${entry.itemFormId} ${entry.qty &gt; 0} ${slotless(entry.holder)} ${slotless(entry.counterparty)}"</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$val title = if (place != null || query.players.isNotEmpty()) where else where.append(Ui.text(" · ${Ui.worldName(target.world)}", Ui.MUTED))</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$val why = if (complete) tr("nothing recorded", "ничего не записано") else tr("nothing matched, but ", "ничего не найдено, но ") + stopped</ID>
     <ID>MaxLineLength:Lookup.kt:Param.AT -&gt; (positionOrNull(value) ?: fail(reader, BAD_POSITION, value)).let { query.copy(at = Triple(it.x, it.y, it.z), atWorld = it.world) }</ID>
     <ID>MaxLineLength:Lookup.kt:RowFilter$return</ID>
     <ID>MaxLineLength:Lookup.kt:RowFilter$return about(Seen(named, { it.crossing == null &amp;&amp; row.cause in it.causes }) { player, _ -&gt; player == row.actor }, shape = row.cause == Cause.BLK_SHAPE)</ID>
@@ -800,12 +785,6 @@
     <ID>MaxLineLength:Rollbacks.kt:internal</ID>
     <ID>MaxLineLength:Settings.kt:Settings$if (config.contains("chat.hidden-commands")) hiddenCommands = config.getStringList("chat.hidden-commands").map { it.lowercase() }.toSet()</ID>
     <ID>MaxLineLength:Settings.kt:Settings$val secret = (System.getenv("PFAUPROTECT_MCP_SECRET")?.takeIf { it.isNotBlank() } ?: config.getString("mcp.gateway-secret", "")!!).trim()</ID>
-    <ID>MaxLineLength:Storage.kt:ChunkTime$Zcode.decode(index.copyOfRange(scopeSize, scopeSize + Zcode.CHUNK_PREFIX_SIZE) + index.copyOfRange(index.size - POSITION_REST, index.size))</ID>
-    <ID>MaxLineLength:Storage.kt:OwedItem$class</ID>
-    <ID>MaxLineLength:Storage.kt:RocksItemLog$if (entry.cause !in IMPORTED_MOVES) held.merge(Triple(entry.holder, entry.itemFormId, entry.damage), entry.qty, Int::plus)</ID>
-    <ID>MaxLineLength:Storage.kt:WriterProgress$LOGGER.log(Level.INFO, "$writer writer writes again after $minutes min, ${dropped.get() - droppedBefore} $unit were dropped meanwhile")</ID>
-    <ID>MaxLineLength:Storage.kt:WriterProgress$LOGGER.log(Level.WARNING, "$writer writer is $behind $unit behind, the most it holds, and drops what comes: $total dropped so far")</ID>
-    <ID>MaxLineLength:Storage.kt:WriterProgress$throw IllegalStateException("$writer writer cannot write since ${Instant.ofEpochMilli(failingSince)}, $backlog $unit are unwritten", it)</ID>
     <ID>MaxLineLength:Texts.kt:Texts$" окно может быть короче, чем нужно: позиций, которые на начало окна стояли так, как их оставил тот же игрок, и вернутся к этому: $1; больший time: возьмёт дальше."</ID>
     <ID>MaxLineLength:Texts.kt:Texts$"Откат отклонён: работающие часы не успели дописать отложенные ходы, и журнал прочитался бы с отставанием на ход; попробуй ещё раз."</ID>
     <ID>MaxLineLength:Texts.kt:Texts$"Откат отклонён: строк в этом окне, которые эта сборка не смогла прочитать: $1; откат по части истории вернул бы место лишь отчасти, ничего не сделано."</ID>
