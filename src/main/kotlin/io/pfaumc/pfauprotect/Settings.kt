@@ -5,6 +5,7 @@ import io.pfaumc.pfauprotect.model.BLOCK_CAUSES
 import io.pfaumc.pfauprotect.model.Cause
 import io.pfaumc.pfauprotect.model.ENTITY_PLANE_CAUSES
 import io.pfaumc.pfauprotect.storage.MAX_REGION_RADIUS
+import org.bukkit.configuration.ConfigurationSection
 import org.bukkit.configuration.file.FileConfiguration
 import java.util.logging.Logger
 
@@ -46,6 +47,19 @@ object Settings {
     @Volatile var metricsPort = 0
     @Volatile var metricsAddress = "127.0.0.1"
 
+    // /pp xray: the ores it ranks players by, each a group of blocks under one name, the rock a miner digs through
+    // to find them, and how much rock a player's rate needs before it says anything.
+    @Volatile var xrayOres: Map<String, List<String>> = linkedMapOf(
+        "diamond" to listOf("diamond_ore", "deepslate_diamond_ore"),
+        "ancient_debris" to listOf("ancient_debris"),
+        "emerald" to listOf("emerald_ore", "deepslate_emerald_ore"),
+        "gold" to listOf("gold_ore", "deepslate_gold_ore"),
+    )
+
+    @Volatile var xrayRock = listOf("stone", "deepslate", "tuff", "granite", "diorite", "andesite", "netherrack", "basalt", "blackstone")
+
+    @Volatile var xrayMinRock = 200
+
     const val MIN_GATEWAY_SECRET = 32
 
     fun load(config: FileConfiguration, log: Logger) {
@@ -82,6 +96,12 @@ object Settings {
         }
         metricsPort = config.getInt("metrics.port", metricsPort).coerceIn(0, 65_535)
         metricsAddress = config.getString("metrics.address", metricsAddress)!!
+        // The file's own section: one the defaults alone hold comes back empty, and an old config.yml has none.
+        (config.get("xray.ores", null) as? ConfigurationSection)?.let { ores ->
+            xrayOres = ores.getKeys(false).associateWithTo(LinkedHashMap()) { ores.getStringList(it) }.filterValues { it.isNotEmpty() }
+        }
+        if (config.contains("xray.rock")) xrayRock = config.getStringList("xray.rock")
+        xrayMinRock = config.getInt("xray.min-rock", xrayMinRock).coerceIn(0, 1_000_000)
     }
 
     private val LANGUAGES = setOf("ru", "en")

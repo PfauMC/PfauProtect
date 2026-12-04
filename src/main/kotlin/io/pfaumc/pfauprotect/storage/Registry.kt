@@ -73,6 +73,9 @@ class Registries(private val store: RegistryStore) : IdResolver, IdLookup {
 
     fun keyOf(ns: RegistryNamespace, id: Int): String? = keys.getValue(ns)[id]
 
+    // A walk of every number handed out, for the few a name stands for: every state of one block.
+    fun idsWhere(ns: RegistryNamespace, keep: (String) -> Boolean): List<Int> = ids.getValue(ns).filterKeys(keep).values.toList()
+
     fun lookupUuid(ns: RegistryNamespace, uuid: UUID): Int? = idsByUuid[ns]?.get(uuid)
 
     fun size(ns: RegistryNamespace): Int = ids.getValue(ns).size

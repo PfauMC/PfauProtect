@@ -99,7 +99,12 @@ object Texts {
         r("player: reads what went through a player's hands, which has no position; drop the radius\\.") to
             "player: читает то, что прошло через руки игрока, а у этого нет места; уберите радиус.",
         r("The lookup failed; the server log has the details\\.") to "Поиск не удался; подробности в логе сервера.",
-        r("A world-wide lookup needs a player, user:<name>, or a radius\\.") to "Поиску по всему миру нужен игрок user:<имя> или радиус.",
+        r("A world-wide lookup needs user:<name>, or action:-block with include:<blocks>\\.") to
+            "Поиску по всему миру нужен игрок user:<имя> или action:-block с include:<блоки>.",
+        r("No ore group of xray\\.ores holds (.*)\\.") to "Ни одна группа руд в настройках не содержит $1.",
+        r("Nobody mined (.*) here in that time\\.") to "Здесь за это время никто не добывал $1.",
+        r("The read stopped before the end of the window; a shorter time: reads all of it\\.") to
+            "Чтение остановилось раньше конца окна; более короткий time: прочитает его целиком.",
         r("This world's block log is not open\\.") to "Журнал блоков этого мира не открыт.",
         r("Unknown player: (.*)") to "Неизвестный игрок: $1",
         r("Unknown world: (.*)") to "Неизвестный мир: $1",
