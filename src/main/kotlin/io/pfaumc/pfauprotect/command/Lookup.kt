@@ -474,6 +474,9 @@ data class LookupQuery(
     // every click would be in the way; and paged through /pp i, which needs no more than the inspector does. Which
     // click it answers, so an arrow of an older one is refused; null for any other question.
     val click: Long? = null,
+    // Rows read per line of the page, null for the usual: four where runs fold, one under `all`. A lookup of one place
+    // or area raises it while what it read leaves the page short.
+    val reach: Int? = null,
 ) {
     val global: Boolean get() = radius == GLOBAL_RADIUS
 
@@ -503,8 +506,7 @@ data class LookupQuery(
 
     // Rows a page needs read: every page before it as well, since a read is newest first. Runs folded
     // into one line each eat rows, so a folded page reads further.
-    // The factor is fixed: a page of one huge run still comes out short, and says there is more.
-    val wanted: Int get() = limit * page * if (all || count) 1 else GROUPED_READ
+    val wanted: Int get() = limit * page * (reach ?: if (all || count) 1 else GROUPED_READ)
 
     // How far a read goes so that the filters applied after it still leave `wanted` rows.
     internal val fetch: Int get() = minOf(wanted * FETCH_FACTOR, MAX_FETCH)
@@ -533,6 +535,7 @@ data class LookupQuery(
 }
 
 private const val GROUPED_READ = 4
+private const val DEEPER = 4
 private val PAGED_AWAY = setOf("page", "pg", "at", "asof", "part")
 
 /** Where a lookup asked with `at:` reads, in the world it was asked from. */
@@ -1230,13 +1233,15 @@ internal fun folded(lines: List<Line>, all: Boolean): List<Folded> {
 
 /** What a lookup found, before it is drawn: its lines, whether the read saw them all, its heading, a word aside. */
 // `walkedOut`: a box's read of the players' index ran out of its steps, which a deeper read would too.
-internal class Found(
+// `reach`: the [LookupQuery.reach] the lines were read with, which the page is cut by.
+internal data class Found(
     val lines: List<Line>,
     val complete: Boolean,
     val where: Component,
     val note: String? = null,
     val horizon: Long = Long.MIN_VALUE,
     val walkedOut: Boolean = false,
+    val reach: Int? = null,
 )
 
 internal fun refuse(reason: String): Nothing = throw PfauProtectException(PfauProtectException.REFUSED, reason)
@@ -1703,43 +1708,72 @@ class Lookups(
             return sender.say(refused.message!!)
         }
         found.note?.let(sender::say)
-        answer(sender, found.lines, found.complete, found.where, query, target)
+        answer(sender, found.lines, found.complete, found.where, query.copy(reach = found.reach), target)
     }
 
     /** What a lookup finds, before it is drawn; a question it cannot answer throws [PfauProtectException]. */
     internal fun find(target: LookupTarget, query: LookupQuery): Found {
         if (query.players.isNotEmpty()) return findPlayers(query)
+        if (!query.global) return deepened(target, query)
         val users = idsOf(query.users)
-        if (query.global) {
-            if (users.isEmpty()) refuse("A world-wide lookup needs a player, user:<name>, or a radius.")
-            if (blocks.get(target.world) == null) refuse("This world's block log is not open.")
-            return byUsers(listOf(target.world), query, users)
+        if (users.isEmpty()) refuse("A world-wide lookup needs a player, user:<name>, or a radius.")
+        if (blocks.get(target.world) == null) refuse("This world's block log is not open.")
+        return byUsers(listOf(target.world), query, users)
+    }
+
+    /**
+     * A place or an area, read until its lines fill this page and start the next, as byUsers and readChat do, or it
+     * read everything there is, ran out of steps, or reached [MAX_FETCH]. A hopper under a chest folds dozens of rows
+     * into each line, and a read of four rows a line left whole pages empty with older ones behind them.
+     * The item and the block reads stop each at its own depth, so the lines end where the first of them stopped
+     * ([Found.horizon]): below it one plane's lines stood without the other's, and the next page, read deeper, gained
+     * lines that pushed its runs past the cut, a row left out between the pages and another shown twice.
+     */
+    // ponytail: each pass reads again from the newest row with steps of its own, so an area whose page stays short
+    // walks up to five times BOX_STEPS; a cursor kept between passes if that costs too much.
+    private fun deepened(target: LookupTarget, query: LookupQuery): Found {
+        val users = idsOf(query.users)
+        var asked = query
+        while (true) {
+            // A budget each: a busy item history that spends them all would leave the block log of the box unread.
+            val itemSteps = Steps(BOX_STEPS)
+            val blockSteps = Steps(BOX_STEPS)
+            val found = findAt(target, asked, users, itemSteps, blockSteps).copy(reach = asked.reach)
+            // Strictly newer: the rows of the very millisecond a read stopped in may be only partly read. And newer by
+            // the reach of withTwins as well: an item line just above where a read stopped may belong to a block row
+            // just below it, which a deeper read takes it into, moving every run after it.
+            val lines = found.lines.filter { it.timestamp > found.horizon + TWIN_MILLIS }
+            val now = asked.reach ?: if (asked.all) 1 else GROUPED_READ
+            // In Long: a page typed far enough out overflows an Int to zero.
+            val deeper = minOf(now * DEEPER.toLong(), MAX_FETCH / (asked.limit.toLong() * asked.page)).toInt()
+            val answer = when {
+                // A count is of what the read saw; a read that stopped nowhere short saw everything. An area walk out
+                // of steps says where only the plane read first stopped, and deeper it runs out the same: uncut, and
+                // not whole, as before the cut.
+                asked.count || found.horizon == Long.MIN_VALUE || itemSteps.ranOut || blockSteps.ranOut -> found
+                folded(shownOf(lines, asked), asked.all).size > asked.limit * asked.page -> found.copy(lines = lines)
+                // At the read's end the lines are left uncut, and the answer says it is not whole, as byUsers does.
+                deeper <= now -> found.copy(complete = false)
+                else -> null
+            }
+            if (answer != null) return answer
+            asked = asked.copy(reach = deeper)
         }
-        // The coordinates come after, set apart by the heading.
-        val place = when {
-            query.radius != null -> Ui.text(tr("radius ${query.radius} around", "радиус ${query.radius} вокруг"))
-            target.block != null -> Ui.block(target.block)
-            else -> Ui.text(tr("place", "место"))
-        }
-        // A budget each: a busy item history that spends them all would leave the block log of the box unread.
-        val itemSteps = Steps(BOX_STEPS)
-        val blockSteps = Steps(BOX_STEPS)
-        val page = read(target, query, itemSteps)
-        val items = itemLines(page.entries, query)
+    }
+
+    private fun findAt(target: LookupTarget, query: LookupQuery, users: Set<UUID>, itemSteps: Steps, blockSteps: Steps): Found {
+        val (page, readCut) = read(target, query, itemSteps)
+        val (items, itemCut) = itemLines(page.entries, query)
         // The two planes are read apart and shown together: a position that was placed, blown up and
         // flowed over has a row in each, and read as two lists the order they happened in is lost.
-        val (changes, planesComplete) = blockLines(target, query, blockSteps)
+        val (changes, planesComplete, planeCut) = blockLines(target, query, blockSteps)
         val ranOut = itemSteps.ranOut || blockSteps.ranOut
         Debug.log {
             "  ${page.entries.size} postings (complete ${page.complete}), ${items.size} item and ${changes.size} block lines " +
                 "(complete $planesComplete), steps ${itemSteps.used} and ${blockSteps.used} of $BOX_STEPS each" +
                 if (ranOut) " (ran out)" else ""
         }
-        val where = if (query.radius == null && query.part == Part.CONTENTS) {
-            Component.text().append(place).append(Ui.text(tr(", contents", ", содержимое"), Ui.MUTED)).build()
-        } else {
-            place
-        }
+        val where = heading(target, query)
         val note = "This world's block log is not open.".takeIf { blocks.get(target.world) == null }
         val lines = withTwins(items, changes, query.rolledBack) + changes
         // A walk of everyone's history in the box runs out of steps on a busy base long before it reaches a grief
@@ -1750,27 +1784,45 @@ class Lookups(
         if (ranOut && short && byIndex) {
             Debug.log { "  the box walk ran out; reading ${query.users} by their own index, cut to the box" }
             val own = byUsers(listOf(target.world), query, users, target.box(query.radius), where)
-            // The walk's lines stay beside the index's: it reads item rows that name a player only as their actor,
-            // which no index of theirs holds, and the index read runs out too for a player busy elsewhere. Rows of
-            // that kind past where the walk stopped are not read, so the answer is not whole.
-            // A block line both found keeps what fell out of it in either: the index reads a place's drops only so deep.
-            val mine = own.lines.associateBy(::rowOfLine)
-            val shown = own.lines.flatMapTo(HashSet<Any>()) { line -> line.twins.map(::moveOf) + rowOfLine(line) }
-            // A line only the walk found keeps only what the index's answer does not already show, as a line or in a hover.
-            val added = lines.filter { line ->
-                val same = mine[rowOfLine(line)]
-                if (same == null && !shown.add(rowOfLine(line))) return@filter false
-                val fresh = line.twins.filter { shown.add(moveOf(it)) }
-                if (same != null) {
-                    same.twins += fresh
-                    return@filter false
-                }
-                line.twins.retainAll(fresh.toSet())
-                true
-            }
-            return Found(own.lines + added, false, where)
+            return besideIndex(own, lines, where)
         }
-        return Found(lines, page.complete && planesComplete && !ranOut, where, note)
+        val complete = page.complete && planesComplete && !ranOut
+        return Found(lines, complete, where, note, horizon = maxOf(readCut, itemCut, planeCut))
+    }
+
+    // What a place or an area is called above its lines. The coordinates come after, set apart by the heading.
+    private fun heading(target: LookupTarget, query: LookupQuery): Component {
+        val place = when {
+            query.radius != null -> Ui.text(tr("radius ${query.radius} around", "радиус ${query.radius} вокруг"))
+            target.block != null -> Ui.block(target.block)
+            else -> Ui.text(tr("place", "место"))
+        }
+        if (query.radius != null || query.part != Part.CONTENTS) return place
+        return Component.text().append(place).append(Ui.text(tr(", contents", ", содержимое"), Ui.MUTED)).build()
+    }
+
+    /**
+     * The players' own index read of a box, [own], with the walk's [lines] beside it: the walk reads item rows that name
+     * a player only as their actor, which no index of theirs holds, and the index read runs out too for a player busy
+     * elsewhere. Rows of that kind past where the walk stopped are not read, so the answer is not whole.
+     */
+    private fun besideIndex(own: Found, lines: List<Line>, where: Component): Found {
+        // A block line both found keeps what fell out of it in either: the index reads a place's drops only so deep.
+        val mine = own.lines.associateBy(::rowOfLine)
+        val shown = own.lines.flatMapTo(HashSet<Any>()) { line -> line.twins.map(::moveOf) + rowOfLine(line) }
+        // A line only the walk found keeps only what the index's answer does not already show, as a line or in a hover.
+        val added = lines.filter { line ->
+            val same = mine[rowOfLine(line)]
+            if (same == null && !shown.add(rowOfLine(line))) return@filter false
+            val fresh = line.twins.filter { shown.add(moveOf(it)) }
+            if (same != null) {
+                same.twins += fresh
+                return@filter false
+            }
+            line.twins.retainAll(fresh.toSet())
+            true
+        }
+        return Found(own.lines + added, false, where)
     }
 
     // Which stored row a line was drawn from, the same however many reads met it; a row's payload is an array, which
@@ -1958,7 +2010,7 @@ class Lookups(
                 planeLines(world, emptyList(), found.entities, keeps)
             }
         }
-        val items = itemLines(between, query) + deaths
+        val items = itemLines(between, query).first + deaths
         val who = query.players.joinToString(", ")
         return Found(items, complete, Ui.text(tr("what $who carried", "вещи $who")))
     }
@@ -1982,10 +2034,12 @@ class Lookups(
     // A read for a page is several times the page, and pulling in each row's other half is a read of its
     // own, so only the rows the page can reach get theirs: one past it, which is how it knows there is a
     // next one. A count is of everything read.
-    private fun itemLines(entries: List<LedgerEntry>, query: LookupQuery): List<Line> {
+    // With the time of the oldest row taken when that cut left rows out, Long.MIN_VALUE when it took them all.
+    private fun itemLines(entries: List<LedgerEntry>, query: LookupQuery): Pair<List<Line>, Long> {
         val kept = filter(entries, query)
         val reachable = if (query.count) kept else kept.sortedByDescending { it.timestamp }.take(query.wanted + 1)
-        return entryLines(wholeTransactions(ledger, reachable))
+        val cut = if (reachable.size < kept.size) reachable.last().timestamp else Long.MIN_VALUE
+        return entryLines(wholeTransactions(ledger, reachable)) to cut
     }
 
     // A slot posting names its player as a holder rather than as its actor.
@@ -2158,17 +2212,19 @@ class Lookups(
      * filter runs, an area's once its page is full or [steps] run out, and a page cut there is not the last. Empty when
      * the world's log is not open, which report() tells the reader.
      */
-    private fun blockLines(target: LookupTarget, query: LookupQuery, steps: Steps): Pair<List<Line>, Boolean> {
-        val log = blocks.get(target.world) ?: return emptyList<Line>() to true
+    // Third, the time of the oldest row read when the read stopped short of the rest, Long.MIN_VALUE when it did not.
+    private fun blockLines(target: LookupTarget, query: LookupQuery, steps: Steps): Triple<List<Line>, Boolean, Long> {
+        val log = blocks.get(target.world) ?: return Triple(emptyList(), true, Long.MIN_VALUE)
         val fromTs = query.fromTs()
         val toTs = query.toTs()
         val radius = query.radius
         // What a container holds is the item plane alone; the block and entity planes are about the block.
-        if (radius == null && query.part == Part.CONTENTS) return emptyList<Line>() to true
+        if (radius == null && query.part == Part.CONTENTS) return Triple(emptyList(), true, Long.MIN_VALUE)
         val keeps = rowFilter(query)
         val rows: List<BlockRow>
         val entities: List<EntityRow>
         var complete = true
+        var cut = Long.MIN_VALUE
         if (radius == null) {
             // One row past the read, which is how it knows whether it saw them all.
             val read = log.at(target.x, target.y, target.z, fromTs, toTs, limit = query.fetch + 1, reverse = true)
@@ -2176,11 +2232,14 @@ class Lookups(
             val window = log.entitiesAt(target.x, target.y, target.z, fromTs, toTs, MAX_ENTITY_WALK)
             entities = window.rows
             complete = read.size <= query.fetch && window.complete
+            // The entity walk goes in key order, not newest first, so only the block read's stop is a time.
+            if (read.size > query.fetch) cut = rows.minOf { it.timestamp }
         } else {
             val found = log.newestInBox(target.box(radius), fromTs, toTs, boxWanted(query), steps, keeps::keeps, keeps::keeps)
             rows = found.blocks
             entities = found.entities
             complete = found.complete
+            if (!complete) cut = (found.blocks.map { it.timestamp } + found.entities.map { it.timestamp }).minOrNull() ?: Long.MIN_VALUE
         }
         // A window that ends in the past still has to say what a rollback after it put back: each place is
         // read on from the window's end, for its rollback rows alone.
@@ -2189,7 +2248,7 @@ class Lookups(
         val later = undoesAt(log, after(rows.map { Triple(it.x, it.y, it.z) }), until)
         val (laterEntities, laterComplete) = entityUndoesAt(log, after(entities.map { Triple(it.x, it.y, it.z) }), until)
         // Not cut to the page: runs fold only afterwards, and a cut before them shifts every later page.
-        return planeLines(target.world, rows, entities, keeps, later, laterEntities) to (complete && laterComplete)
+        return Triple(planeLines(target.world, rows, entities, keeps, later, laterEntities), complete && laterComplete, cut)
     }
 
     // [laterRows] and [laterEntities] are rollback rows read only for the marks they leave.
@@ -2228,17 +2287,26 @@ class Lookups(
         }
     }
 
-    private fun read(target: LookupTarget, query: LookupQuery, steps: Steps): EntryPage {
+    // With the newest time at which one of the reads stopped short of the rest, Long.MIN_VALUE when none did.
+    private fun read(target: LookupTarget, query: LookupQuery, steps: Steps): Pair<EntryPage, Long> {
         val fromTs = query.fromTs()
         val toTs = query.toTs()
-        val radius = query.radius ?: return holderRows(
-            holdersAt(target.world, target.x, target.y, target.z, query.part) +
-                listOfNotNull(target.twin?.takeIf { query.part != Part.BLOCK }?.let { Container(it.world, it.x, it.y, it.z, 0) }),
-            fromTs, toTs, query,
-        )
+        val radius = query.radius
+        if (radius == null) {
+            val holders = holdersAt(target.world, target.x, target.y, target.z, query.part) +
+                listOfNotNull(target.twin?.takeIf { query.part != Part.BLOCK }?.let { Container(it.world, it.x, it.y, it.z, 0) })
+            // Each holder apart: each stops at its own depth.
+            val pages = holders.map { holderRows(listOf(it), fromTs, toTs, query) }
+            return EntryPage(pages.flatMap { it.entries }, pages.all { it.complete }) to (pages.maxOfOrNull(::stoppedAt) ?: Long.MIN_VALUE)
+        }
         val keeps = rowFilter(query)
-        return ledger.boxPage(target.world, target.box(radius), fromTs, toTs, boxWanted(query), steps, keeps::keeps)
+        val page = ledger.boxPage(target.world, target.box(radius), fromTs, toTs, boxWanted(query), steps, keeps::keeps)
+        return page to stoppedAt(page)
     }
+
+    // Where a read that stopped short stopped. One that kept nothing says nothing of where; its `complete` tells that.
+    private fun stoppedAt(page: EntryPage) =
+        if (page.complete) Long.MIN_VALUE else page.entries.minOfOrNull { it.timestamp } ?: Long.MIN_VALUE
 
     // The rows a radius reads, kept by the filter: one past the page, which is how it knows there is a next
     // one; a count is of everything the read reaches.
@@ -2570,7 +2638,7 @@ class Lookups(
 
     /** A page of [found] as the API's rows, folded and cut as a player's page is. */
     internal fun pageOf(found: Found, query: LookupQuery): LookupPage {
-        val page = paged(found.lines, query)
+        val page = paged(found.lines, query.copy(reach = found.reach))
         // A caller reads rows, not hovers: what a block line took into its hover follows it as rows again.
         val rows = page.runs.flatMap { run ->
             listOf(rowOf(run, query.hide)) + entryLines(told(run.twins)).map { rowOf(Folded(it, 1, it.amount, it.timestamp), query.hide) }

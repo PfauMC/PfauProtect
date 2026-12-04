@@ -122,12 +122,13 @@ class LookupReadTest : BothPlanes() {
         assertTrue(second.none { it.contains("block.minecraft.tnt") }, "$second")
     }
 
-    // The block plane's read of one place stops at a count before the filter too: forty blasts over the one placement
-    // asked for leave it behind the cut, which has to be said rather than answered "nothing recorded".
+    // The block plane's read of one place stops at a count before the filter too: more blasts over the one placement
+    // asked for than the deepest read takes (4096) leave it behind the cut, which has to be said rather than answered
+    // "nothing recorded".
     @Test
     fun `a block read cut short at one place says so`() {
         log.submit(listOf(BlockChange(10, 64, -3, AIR, STONE, Cause.BLK_PLAYER_PLACE, T0)))
-        repeat(40) { log.submit(listOf(BlockChange(10, 64, -3, STONE, AIR, Cause.BLK_TNT, T0 + 1000 + it))) }
+        repeat(4200) { log.submit(listOf(BlockChange(10, 64, -3, STONE, AIR, Cause.BLK_TNT, T0 + 10_000 + it))) }
         log.drain()
 
         val lines = said(LookupQuery(rows = 1, causes = setOf(Cause.BLK_PLAYER_PLACE)))
@@ -381,6 +382,54 @@ class LookupReadTest : BothPlanes() {
             } while (next.more && n < 200)
             assertEquals(keys(whole.rows), keys(paged), "all $all")
         }
+    }
+
+    // A hopper under a chest pulls one item a row, and each pull run folds into one line: a read of four rows a line
+    // left the inspector's third page empty, older lines behind it never reached.
+    @Test
+    fun `paging a container a hopper drains shows every line once, each page full`() {
+        val chest = Container(world, 10, 64, -3, 0)
+        // Out of the area read below, so an area holds the chest's side of each pull alone.
+        val hopper = Container(world, 100, 63, -3, 0)
+        repeat(30) { run ->
+            val ts = T0 + run * 100_000L
+            shared.submit(Transfer(Cause.CONTAINER_ADD, PlayerInv(alice, 0), chest, stone, null, 20, ts))
+            repeat(20) { shared.submit(Transfer(Cause.HOPPER_PULL_CONTAINER, chest, hopper, stone, null, 1, ts + 1000 + it)) }
+            // A block beside it, in the area's other plane: the planes read apart stop at different depths.
+            log.submit(listOf(BlockChange(11, 64, -3, AIR, STONE, Cause.BLK_PLAYER_PLACE, ts + 50_000)))
+        }
+        shared.drain()
+        log.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val target = LookupTarget(world, 10, 64, -3, "chest at 10 64 -3")
+        fun page(query: LookupQuery) = lookups.pageOf(lookups.find(target, query), query)
+        fun keys(rows: List<LookupRow>) = rows.map { listOf(it.time, it.cause, it.repeats) }
+
+        fun paged(asked: LookupQuery, size: Int): List<LookupRow> {
+            val rows = ArrayList<LookupRow>()
+            var n = 1
+            do {
+                val next = page(asked.copy(rows = size, page = n++))
+                if (next.more) assertEquals(size, next.rows.size, "$asked page ${n - 1}")
+                rows += next.rows
+            } while (next.more && n < 100)
+            return rows
+        }
+
+        // The contents alone, and an area with the blocks beside the chest; a page of three as well, which the first
+        // read of an area cuts between a run of pulls and the blocks.
+        val cases = listOf(LookupQuery(part = Part.CONTENTS) to 60, LookupQuery(radius = 2) to 90)
+        for ((asked, lines) in cases) {
+            val whole = page(asked.copy(rows = 200))
+            assertFalse(whole.more, "$asked")
+            assertEquals(lines, whole.rows.size, "$asked")
+            for (size in listOf(10, 3)) assertEquals(keys(whole.rows), keys(paged(asked, size)), "$asked by $size")
+        }
+        // Unfolded, row by row: more than one page holds, so pages of the most are the whole.
+        val all = LookupQuery(radius = 2, all = true)
+        val rows = paged(all, 200)
+        assertEquals(30 * 22, rows.size)
+        assertEquals(keys(rows), keys(paged(all, 10)))
     }
 
     // A rollback puts a leaf back counting its distance anew, and a window that ended before the rollback still
@@ -939,6 +988,54 @@ class LookupReadTest : BothPlanes() {
         assertTrue(lines.single { it.contains("\nrollback}") }.let { !it.contains("rolled back") }, "$lines")
         val back = said(LookupQuery(rolledBack = true)).drop(1).dropLast(1)
         assertTrue(back.single().contains("\ncontainer_remove}"), "$back")
+    }
+
+    // A placement's item leaves the hand after its block row. A read whose block plane stopped between the two shows the
+    // item as a line of its own, and the deeper read of the next page takes it into the block line's hover: the runs
+    // after it moved by one, a line left out between the pages and the item shown twice.
+    @Test
+    fun `a placement's item near where a read stopped keeps the pages whole`() {
+        val at = WorldBlock(world, 10, 64, -3)
+        log.submit(listOf(BlockChange(10, 64, -3, AIR, STONE, Cause.BLK_PLAYER_PLACE, T0, actor = alice)))
+        shared.submit(Transfer(Cause.BLOCK_PLACE, PlayerInv(alice, 1), at, stone, null, 1, T0 + 600, actor = alice))
+        repeat(130) { log.submit(listOf(BlockChange(10, 64, -3, STONE, AIR, Cause.BLK_TNT, T0 + 1 + it))) }
+        val chest = Container(world, 10, 64, -3, 0)
+        repeat(3) { shared.submit(Transfer(Cause.CONTAINER_ADD, PlayerInv(alice, 0), chest, stone, null, 1, T0 + 100_000L * (it + 1))) }
+        log.drain()
+        shared.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val target = LookupTarget(world, 10, 64, -3, "stone at 10 64 -3")
+        fun page(query: LookupQuery) = lookups.pageOf(lookups.find(target, query), query)
+        fun keys(rows: List<LookupRow>) = rows.map { listOf(it.time, it.cause, it.repeats) }
+
+        val whole = page(LookupQuery(rows = 200))
+        assertFalse(whole.more)
+        val paged = ArrayList<LookupRow>()
+        var n = 1
+        do {
+            val next = page(LookupQuery(rows = 2, page = n++))
+            paged += next.rows
+        } while (next.more && n < 20)
+        assertEquals(keys(whole.rows), keys(paged))
+    }
+
+    // `rolledback:` filters lines after the read: thefts given back behind sixty newer pulls are past the first read,
+    // which kept none of its lines, and the read goes deeper rather than answer with nothing.
+    @Test
+    fun `rolledback reads past newer rows that were not given back`() {
+        val chest = Container(world, 10, 64, -3, 0)
+        repeat(5) { shared.submit(Transfer(Cause.CONTAINER_REMOVE, chest, PlayerInv(alice, 0), stone, null, 1, T0 + it * 100_000L)) }
+        shared.drain()
+        shared.holderEntries(chest, 0, Long.MAX_VALUE).forEachIndexed { i, theft ->
+            shared.submit(Transfer(Cause.ROLLBACK, Void, chest, stone, null, 1, T0 + 1_000_000 + i, reverts = listOf(theft.ref)))
+        }
+        val hopper = Container(world, 100, 63, -3, 0)
+        repeat(60) { shared.submit(Transfer(Cause.HOPPER_PULL_CONTAINER, chest, hopper, stone, null, 1, T0 + 2_000_000 + it * 100_000L)) }
+        shared.drain()
+        val lookups = Lookups(stub(Plugin::class.java), shared, logs, codec, { null }) { null }
+        val query = LookupQuery(part = Part.CONTENTS, rows = 10, rolledBack = true)
+        val page = lookups.pageOf(lookups.find(LookupTarget(world, 10, 64, -3, "chest at 10 64 -3"), query), query)
+        assertEquals(5, page.rows.sumOf { it.repeats }, "${page.rows}")
     }
 
     // A lookup of one place leaves out the place it is about on its lines, but not the other end of a movement:

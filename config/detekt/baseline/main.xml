@@ -53,7 +53,6 @@
     <ID>CyclomaticComplexMethod:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onUseOnEntity</ID>
     <ID>CyclomaticComplexMethod:ItemUse.kt:internal fun useCause: Cause?</ID>
     <ID>CyclomaticComplexMethod:ItemUse.kt:private fun spentElsewhere: Boolean</ID>
-    <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$internal fun find: Found</ID>
     <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun answer</ID>
     <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun draw: Component</ID>
     <ID>CyclomaticComplexMethod:Lookup.kt:Lookups$private fun findEverywhere: Found?</ID>
@@ -912,7 +911,6 @@
     <ID>ReturnCount:ItemUse.kt:ItemUseListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onUseOnEntity</ID>
     <ID>ReturnCount:Lookup.kt:EventRef.Companion$fun parse: EventRef?</ID>
     <ID>ReturnCount:Lookup.kt:LookupArgument$override fun &lt;S : Any&gt; listSuggestions: CompletableFuture&lt;Suggestions&gt;</ID>
-    <ID>ReturnCount:Lookup.kt:Lookups$internal fun find: Found</ID>
     <ID>ReturnCount:Lookup.kt:Lookups$private fun byUsers: Found</ID>
     <ID>ReturnCount:Lookup.kt:Lookups$private fun stolen: Boolean</ID>
     <ID>ReturnCount:Lookup.kt:RowFilter$fun keeps: Boolean</ID>
