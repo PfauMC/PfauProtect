@@ -697,7 +697,6 @@
     <ID>MaxLineLength:Lookup.kt:Action$ITEM_ADD : Action</ID>
     <ID>MaxLineLength:Lookup.kt:Action$ITEM_REMOVE : Action</ID>
     <ID>MaxLineLength:Lookup.kt:Action$REMOVE : Action</ID>
-    <ID>MaxLineLength:Lookup.kt:ActionButton.create(Ui.text(mark, Ui.WHO), Ui.text(tr("Page $to", "Стр. $to")), BUTTON_WIDTH, DialogAction.staticAction(ClickEvent.runCommand(it)))</ID>
     <ID>MaxLineLength:Lookup.kt:EventRef.Companion$return EventRef(parts[0].toLongOrNull() ?: return null, spot.x, spot.y, spot.z, parts[2].toLongOrNull() ?: return null, spot.world)</ID>
     <ID>MaxLineLength:Lookup.kt:LookupArgument$val keys = said.mapNotNullTo(HashSet()) { word -&gt; Param.of(word.substringBefore(':')).takeIf { ':' in word &amp;&amp; it !in REPEATABLE } }</ID>
     <ID>MaxLineLength:Lookup.kt:LookupQuery$return</ID>
@@ -748,14 +747,11 @@
     <ID>MaxLineLength:Lookup.kt:fun</ID>
     <ID>MaxLineLength:Lookup.kt:if</ID>
     <ID>MaxLineLength:Lookup.kt:if (!hide) target else target.copy(label = (target.block?.let { "${it.substringAfter(':')} at " } ?: "") + Places.text(target.world, target.x, target.y, target.z))</ID>
-    <ID>MaxLineLength:Lookup.kt:if (legend &amp;&amp; sender is Player) top.append(Ui.text(" ")).append(Ui.hover(Ui.text("[?]", Ui.WHO), *legendLines(query.hide, query.teleports, query.rollbacks)))</ID>
     <ID>MaxLineLength:Lookup.kt:if (named != null) return LookupTarget(named.world!!, named.x, named.y, named.z, placeText(named.world, named.x, named.y, named.z, hide))</ID>
     <ID>MaxLineLength:Lookup.kt:m.groupValues[3].takeIf { it.isNotEmpty() }?.let { LocalDate.of(it.toInt(), m.groupValues[2].toInt(), m.groupValues[1].toInt()) }</ID>
     <ID>MaxLineLength:Lookup.kt:query.copy(secondsBack = it.secondsBack, secondsUntil = it.secondsUntil, fromMillis = it.fromMillis, untilMillis = it.untilMillis)</ID>
     <ID>MaxLineLength:Lookup.kt:val</ID>
     <ID>MaxLineLength:Lookup.kt:val time = if (clock == null) null else CLOCK.matchEntire(clock)?.let { LocalTime.of(it.groupValues[1].toInt(), it.groupValues[2].toInt(), it.groupValues[3].ifEmpty { "0" }.toInt()) } ?: return null</ID>
-    <ID>MaxLineLength:Lookup.kt:val top = Component.text().append(Ui.hover(RULE, "PfauProtect")).append(Ui.text(" ")).append(title).append(Ui.text(" ")).append(RULE)</ID>
-    <ID>MaxLineLength:Lookup.kt:val type = if (arrows.isEmpty()) DialogType.notice(close) else DialogType.multiAction(arrows).exitAction(close).columns(arrows.size).build()</ID>
     <ID>MaxLineLength:McpServer.kt:McpServer$if (text.length &lt;= MAX_AUDIT_ARGUMENTS) add("arguments", it) else addProperty("arguments", text.take(MAX_AUDIT_ARGUMENTS) + "...")</ID>
     <ID>MaxLineLength:McpServer.kt:McpServer$return send(exchange, 400, error(JsonNull.INSTANCE, if (message == null) PARSE_ERROR else INVALID_REQUEST, "expected one JSON-RPC message"))</ID>
     <ID>MaxLineLength:McpServer.kt:McpServer$val</ID>
@@ -775,8 +771,6 @@
     <ID>MaxLineLength:PfauProtectApi.kt:LookupPage$data</ID>
     <ID>MaxLineLength:Places.kt:Places$log.severe("$file is unusable (${it.message}); places are shown as '?' to viewers who may not see coordinates. Delete the file and restart to make a new key (old tokens then stop working).")</ID>
     <ID>MaxLineLength:Places.kt:Places$log.severe("Cannot save $file (${it.message}); places are shown as '?' to viewers who may not see coordinates until it can be written.")</ID>
-    <ID>MaxLineLength:Plan.kt:RollbackReader$if (!found.complete) return tooMuch(History.BLOCK, if (blockSteps.ranOut) "block walk budget" else "block rows cap $MAX_ROLLBACK_ROWS")</ID>
-    <ID>MaxLineLength:Plan.kt:RollbackReader$originOf(log.rowsBefore(x, y, z, fromTs, ORIGIN_WALK)) { keeps.keeps(it) }?.let(::state)?.let { WorldBlock(world, x, y, z) to it }</ID>
     <ID>MaxLineLength:Projectiles.kt:ProjectileListener$capture.intend(event.player, Intent(cause, from = from, form = encoded.form, qty = encoded.count, spot = arrow.location.toWorldBlock()))</ID>
     <ID>MaxLineLength:Rollbacks.kt:/** The query as [sender] may read it, and the target labelled the way their heading says it: a token for someone hidden from coordinates. */</ID>
     <ID>MaxLineLength:Rollbacks.kt:ChunkRollback$for</ID>

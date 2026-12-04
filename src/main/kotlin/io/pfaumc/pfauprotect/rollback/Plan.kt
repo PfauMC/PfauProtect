@@ -1,21 +1,21 @@
 package io.pfaumc.pfauprotect.rollback
 
+import io.pfaumc.pfauprotect.Debug
+import io.pfaumc.pfauprotect.Settings
 import io.pfaumc.pfauprotect.attribution.AIRS
 import io.pfaumc.pfauprotect.attribution.LIQUIDS
 import io.pfaumc.pfauprotect.attribution.blockNameOf
-import io.pfaumc.pfauprotect.capture.entity.nbtOf
 import io.pfaumc.pfauprotect.attribution.flowing
 import io.pfaumc.pfauprotect.capture.block.BlockDestructionListener
 import io.pfaumc.pfauprotect.capture.block.FIRES
-import io.pfaumc.pfauprotect.command.Action
 import io.pfaumc.pfauprotect.capture.block.reshaped
+import io.pfaumc.pfauprotect.capture.entity.nbtOf
+import io.pfaumc.pfauprotect.capture.item.Made
+import io.pfaumc.pfauprotect.command.Action
 import io.pfaumc.pfauprotect.command.RowFilter
 import io.pfaumc.pfauprotect.command.stateName
-import io.pfaumc.pfauprotect.Debug
-import io.pfaumc.pfauprotect.Settings
 import io.pfaumc.pfauprotect.model.Cause
 import io.pfaumc.pfauprotect.model.Container
-import io.pfaumc.pfauprotect.capture.item.Made
 import io.pfaumc.pfauprotect.model.EntityKind
 import io.pfaumc.pfauprotect.model.EntitySlot
 import io.pfaumc.pfauprotect.model.Holder
@@ -30,12 +30,12 @@ import io.pfaumc.pfauprotect.model.ownHolders
 import io.pfaumc.pfauprotect.storage.BlockLog
 import io.pfaumc.pfauprotect.storage.BlockLogs
 import io.pfaumc.pfauprotect.storage.BlockRow
-import io.pfaumc.pfauprotect.storage.Window
+import io.pfaumc.pfauprotect.storage.Box
 import io.pfaumc.pfauprotect.storage.EntityRow
 import io.pfaumc.pfauprotect.storage.RegistryNamespace
 import io.pfaumc.pfauprotect.storage.RocksItemLog
-import io.pfaumc.pfauprotect.storage.Box
 import io.pfaumc.pfauprotect.storage.Steps
+import io.pfaumc.pfauprotect.storage.Window
 import java.util.UUID
 import kotlin.math.abs
 
@@ -63,8 +63,7 @@ private val NATURE = setOf(
 )
 
 // A storm's fire is nature too, for all that it names the bolt.
-private fun passable(row: BlockRow) =
-    row.cause == Cause.ROLLBACK || (row.actor == null || row.actor == LIGHTNING) && row.cause in NATURE
+private fun passable(row: BlockRow) = row.cause == Cause.ROLLBACK || (row.actor == null || row.actor == LIGHTNING) && row.cause in NATURE
 
 // How far back a position is read for what it held before the players a rollback names first touched it.
 private const val ORIGIN_WALK = 64
@@ -161,6 +160,14 @@ private fun nameOf(state: String): String = blockNameOf(state).let { if (it in A
  */
 internal fun passing(state: String): Boolean = blockNameOf(state) in FIRES || flowing(state)
 
+/**
+ * What a rollback puts back as air: what is [passing], and a piston's moving block. Put back without the
+ * block entity that carries its cargo, a moving block is an invisible one nothing breaks or builds into;
+ * an explosion that caught a piston mid-stroke wrote it down so before the capture learnt to read the
+ * cargo. One standing there now is still read as itself: a block in flight is a later change.
+ */
+internal fun backAsAir(state: String): Boolean = passing(state) || blockNameOf(state) == "minecraft:moving_piston"
+
 /** One row of a position read backwards: the position went from `before` to `after`. */
 class Step(val before: String, val after: String, val payloadBefore: ByteArray?)
 
@@ -175,8 +182,11 @@ class Settled(val back: Step?, val conflict: Boolean)
 fun settle(standing: String, steps: List<Step>, origin: String?): Settled =
     // The block itself, with fire and running liquid kept as what they are: air a break left is not the
     // running water the stone was put into, and taking one for the other would skip the stone's break.
-    if (origin != null && nameOf(standing) == nameOf(origin) && !reshaped(standing, origin)) Settled(null, conflict = false)
-    else settle(standing, steps)
+    if (origin != null && nameOf(standing) == nameOf(origin) && !reshaped(standing, origin)) {
+        Settled(null, conflict = false)
+    } else {
+        settle(standing, steps)
+    }
 
 /**
  * Blocks are compared, not whole states: a fence, a wire or a leaf changes its properties with its
@@ -317,10 +327,12 @@ private class Collected(private val keeps: RowFilter) {
     val nature = ArrayList<BlockRow>()
     val foreign = ArrayList<BlockRow>()
     val entityRows = ArrayList<EntityRow>()
+
     // Every entity's appearance in the window, whatever the filter keeps: what was not there when it opened.
     val created = ArrayList<EntityRow>()
     var unreadable = 0
     var budget = WALK_BUDGET
+
     // Who changed which block, when, and whether by placing it, by the rows kept.
     private val movers = HashMap<Pair<Triple<Int, Int, Int>, UUID?>, MutableList<Pair<Long, Boolean>>>()
 
@@ -390,8 +402,7 @@ class RollbackReader(
     // One of a slot posting's item as it was at the posting's moment: form, damage, timestamp.
     private val itemOf: (ByteArray, Int?, Long) -> Made? = { _, _, _ -> null },
 ) {
-    private fun turf(row: BlockRow): Boolean =
-        stateName(ledger, row.stateBefore) in TURFS
+    private fun turf(row: BlockRow): Boolean = stateName(ledger, row.stateBefore) in TURFS
 
     internal fun around(
         world: UUID,
@@ -409,9 +420,12 @@ class RollbackReader(
     ): Reading {
         val log = blocks.get(world) ?: return closed()
         val box = Box(
-            x - radius, x + radius,
-            if (column) Int.MIN_VALUE else y - radius, if (column) Int.MAX_VALUE else y + radius,
-            z - radius, z + radius,
+            x - radius,
+            x + radius,
+            if (column) Int.MIN_VALUE else y - radius,
+            if (column) Int.MAX_VALUE else y + radius,
+            z - radius,
+            z + radius,
         )
         Debug.log { "rollback read around $x $y $z of $world, $box, window $fromTs..$toTs" }
         val read = Collected(keeps)
@@ -430,7 +444,12 @@ class RollbackReader(
         }
         // A base closed under the read answers incomplete without a step taken.
         if (!found.complete && blockSteps.used == 0) return closed()
-        if (!found.complete) return tooMuch(History.BLOCK, if (blockSteps.ranOut) "block walk budget" else "block rows cap $MAX_ROLLBACK_ROWS")
+        if (!found.complete) {
+            return tooMuch(
+                History.BLOCK,
+                if (blockSteps.ranOut) "block walk budget" else "block rows cap $MAX_ROLLBACK_ROWS",
+            )
+        }
         val itemSteps = Steps(WALK_BUDGET)
         val page = ledger.boxPage(world, box, fromTs, toTs, MAX_ROLLBACK_ROWS, itemSteps) {
             // A player's drop or pickup comes with the box too, through its spot; filtered here so it neither
@@ -533,8 +552,14 @@ class RollbackReader(
     }
 
     private fun planOf(
-        log: BlockLog, world: UUID, read: Collected, slots: List<LedgerEntry>, losses: List<LedgerEntry>,
-        fromTs: Long, toTs: Long, keeps: RowFilter,
+        log: BlockLog,
+        world: UUID,
+        read: Collected,
+        slots: List<LedgerEntry>,
+        losses: List<LedgerEntry>,
+        fromTs: Long,
+        toTs: Long,
+        keeps: RowFilter,
     ): Reading {
         // An item row carries no event of its own: one event's are those at the places the event changed.
         val spots = keeps.event?.let { read.rows.mapTo(HashSet()) { it.spot } + read.entityRows.map { Triple(it.x, it.y, it.z) } }
@@ -550,12 +575,19 @@ class RollbackReader(
     // holds, so it gets no origin. Nor does any position of a rollback that names nobody: every older row is
     // then "theirs", and the walk would reach back to before the chest a blast just took was ever built.
     private fun origins(
-        log: BlockLog, world: UUID, rows: List<BlockRow>, foreign: List<BlockRow>, fromTs: Long, keeps: RowFilter,
+        log: BlockLog,
+        world: UUID,
+        rows: List<BlockRow>,
+        foreign: List<BlockRow>,
+        fromTs: Long,
+        keeps: RowFilter,
     ): Map<WorldBlock, String> {
         if (fromTs <= 0 || !keeps.namesUsers) return emptyMap()
         val touched = foreign.mapTo(HashSet()) { it.spot }
         return rows.mapTo(HashSet()) { it.spot }.filter { it !in touched }.mapNotNull { (x, y, z) ->
-            originOf(log.rowsBefore(x, y, z, fromTs, ORIGIN_WALK)) { keeps.keeps(it) }?.let(::state)?.let { WorldBlock(world, x, y, z) to it }
+            originOf(
+                log.rowsBefore(x, y, z, fromTs, ORIGIN_WALK),
+            ) { keeps.keeps(it) }?.let(::state)?.let { WorldBlock(world, x, y, z) to it }
         }.toMap()
     }
 
@@ -602,9 +634,11 @@ class RollbackReader(
                 continue
             }
             refills.getOrPut(WorldBlock(world, slot.x, slot.y, slot.z)) { ArrayList() } +=
-                Refill(slot, form, entry.itemFormId, entry.damage, -entry.qty, entry.ref, entry.counterparty,
+                Refill(
+                    slot, form, entry.itemFormId, entry.damage, -entry.qty, entry.ref, entry.counterparty,
                     // Only what goes back in is made; what is taken out is found by its form.
-                    if (entry.qty < 0) itemOf(form, entry.damage, entry.timestamp) else null)
+                    if (entry.qty < 0) itemOf(form, entry.damage, entry.timestamp) else null,
+                )
         }
         val entities = HashMap<WorldBlock, MutableList<EntityPlan>>()
         val dropped = HashMap<WorldBlock, MutableList<UUID>>()
@@ -679,8 +713,13 @@ class RollbackReader(
         val chunks = positions
             .map {
                 PositionPlan(
-                    it, steps[it].orEmpty(), refills[it].orEmpty(), breaks[it].orEmpty(),
-                    entities[it].orEmpty(), dropped[it].orEmpty(), origins[it],
+                    it,
+                    steps[it].orEmpty(),
+                    refills[it].orEmpty(),
+                    breaks[it].orEmpty(),
+                    entities[it].orEmpty(),
+                    dropped[it].orEmpty(),
+                    origins[it],
                 )
             }
             .groupBy { (it.at.x shr 4) to (it.at.z shr 4) }
@@ -714,7 +753,7 @@ class RollbackReader(
 
     private fun unreadable(count: Int) = refused(
         "$count rows in that window could not be read by this build, and a rollback over part of the " +
-            "history would put back part of the place; nothing was done"
+            "history would put back part of the place; nothing was done",
     )
 
     private fun refused(reason: String): Refused {

@@ -1,15 +1,13 @@
 package io.pfaumc.pfauprotect.rollback
 
 import io.pfaumc.pfauprotect.AIR
-import io.pfaumc.pfauprotect.STONE
 import io.pfaumc.pfauprotect.DIRT
 import io.pfaumc.pfauprotect.SOURCE_WATER
-import org.junit.jupiter.api.extension.ExtendWith
+import io.pfaumc.pfauprotect.STONE
 import io.pfaumc.pfauprotect.ServerRegistries
-import io.pfaumc.pfauprotect.Vanilla
 import io.pfaumc.pfauprotect.T0
+import io.pfaumc.pfauprotect.Vanilla
 import io.pfaumc.pfauprotect.alice
-import io.pfaumc.pfauprotect.world
 import io.pfaumc.pfauprotect.capture.block.Standing
 import io.pfaumc.pfauprotect.command.EventRef
 import io.pfaumc.pfauprotect.command.parseLookupQuery
@@ -22,24 +20,26 @@ import io.pfaumc.pfauprotect.model.Void
 import io.pfaumc.pfauprotect.model.WorldBlock
 import io.pfaumc.pfauprotect.storage.BlockRow
 import io.pfaumc.pfauprotect.storage.ItemKey
+import io.pfaumc.pfauprotect.world
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.world.SimpleContainer
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.ChestBlock
+import net.minecraft.world.level.block.ChiseledBookShelfBlock
+import net.minecraft.world.level.block.entity.CampfireBlockEntity
+import net.minecraft.world.level.block.entity.LecternBlockEntity
+import net.minecraft.world.level.block.entity.SignBlockEntity
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.properties.ChestType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import net.minecraft.world.SimpleContainer
-import net.minecraft.world.level.block.Blocks
-import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
-import net.minecraft.world.level.block.ChestBlock
-import net.minecraft.world.level.block.ChiseledBookShelfBlock
-import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.level.block.state.properties.ChestType
-import net.minecraft.world.level.block.entity.CampfireBlockEntity
-import net.minecraft.world.level.block.entity.LecternBlockEntity
-import net.minecraft.world.level.block.entity.SignBlockEntity
-import net.minecraft.world.item.Items
+import org.junit.jupiter.api.extension.ExtendWith
 import java.util.UUID
 import net.minecraft.world.item.ItemStack as NmsItemStack
 
@@ -75,7 +75,8 @@ class RollbackRulesTest {
         val settled = settle(STONE, listOf(step(STONE, AIR)))
         assertNull(settled.back)
         assertFalse(settled.conflict)
-        val chain = listOf(step("minecraft:fire[age=13]", "minecraft:lava[level=8]"), step("minecraft:oak_planks", "minecraft:fire[age=13]"))
+        val chain =
+            listOf(step("minecraft:fire[age=13]", "minecraft:lava[level=8]"), step("minecraft:oak_planks", "minecraft:fire[age=13]"))
         val again = settle("minecraft:oak_planks", chain)
         assertNull(again.back)
         assertFalse(again.conflict)
@@ -128,6 +129,16 @@ class RollbackRulesTest {
         // Nor is a fire ever put back: lit again it would burn down what the rollback put back.
         assertTrue(passing("minecraft:soul_fire[age=13]"))
         assertFalse(passing(LAVA))
+    }
+
+    // TNT caught a piston mid-stroke and the row says a moving block stood there. Put back without its block
+    // entity it is an invisible block nothing breaks or builds into: it goes back as air.
+    @Test
+    fun `a piston's moving block goes back as air`() {
+        val moving = "minecraft:moving_piston[facing=east,type=normal]"
+        assertFalse(decide(AIR, null, { false }, planOf(step(moving, AIR))).reshaped)
+        // A block in flight into a hole the row left is a later change, not air to build over.
+        assertTrue(decide(moving, null, { false }, planOf(step(STONE, AIR))).settled.conflict)
     }
 
     // Alice put stone into running water before the window and broke it inside. The air the break left is
@@ -202,7 +213,10 @@ class RollbackRulesTest {
     @Test
     fun `postings given back ride on what moved or else on a bare mark`() {
         val given = listOf(PostingRef(7, 0), PostingRef(7, 1))
-        val back = GivenBack().apply { postings += given; marker = diamond }
+        val back = GivenBack().apply {
+            postings += given
+            marker = diamond
+        }
         val chest = Blocks.CHEST.defaultBlockState()
         fun difference() = rollbackDifference(world, alice, T0)
 
@@ -219,7 +233,9 @@ class RollbackRulesTest {
         assertTrue(rows.all { it.cause == Cause.ROLLBACK && it.from == Void && it.qty == 7 }, "$rows")
         assertEquals(given, rows.flatMap { it.reverts })
 
-        val dug = difference().apply { add(1, 64, 2, Standing(Blocks.STONE.defaultBlockState(), null, null), Standing(Blocks.AIR.defaultBlockState(), null, null)) }
+        val dug = difference().apply {
+            add(1, 64, 2, Standing(Blocks.STONE.defaultBlockState(), null, null), Standing(Blocks.AIR.defaultBlockState(), null, null))
+        }
         assertEquals(listOf(Cause.ROLLBACK), dug.rows.map { it.cause })
     }
 
@@ -264,12 +280,21 @@ class RollbackRulesTest {
 
     @Test
     fun `a rollback puts redstone back with no signal in it`() {
-        assertEquals("minecraft:comparator[facing=west,mode=subtract,powered=false]", quiet("minecraft:comparator[facing=west,mode=subtract,powered=true]"))
-        assertEquals("minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]", quiet("minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=none]"))
+        assertEquals(
+            "minecraft:comparator[facing=west,mode=subtract,powered=false]",
+            quiet("minecraft:comparator[facing=west,mode=subtract,powered=true]"),
+        )
+        assertEquals(
+            "minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]",
+            quiet("minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=none]"),
+        )
         assertEquals("minecraft:observer[facing=north,powered=false]", quiet("minecraft:observer[facing=north,powered=true]"))
         assertEquals("minecraft:redstone_torch[lit=true]", quiet("minecraft:redstone_torch[lit=false]"))
         // A leaf's distance is its neighbours'; one a player placed keeps it, never decaying anyway.
-        assertEquals("minecraft:oak_leaves[distance=1,persistent=false,waterlogged=false]", quiet("minecraft:oak_leaves[distance=7,persistent=false,waterlogged=false]"))
+        assertEquals(
+            "minecraft:oak_leaves[distance=1,persistent=false,waterlogged=false]",
+            quiet("minecraft:oak_leaves[distance=7,persistent=false,waterlogged=false]"),
+        )
         for (kept in listOf(
             "minecraft:lever[face=floor,facing=east,powered=true]",
             "minecraft:light_weighted_pressure_plate[power=4]",
@@ -284,8 +309,11 @@ class RollbackRulesTest {
         val stone = Blocks.STONE.defaultBlockState().asBlockData()
         val nether = UUID.fromString("00000000-0000-4000-8000-000000000007")
         val ghosts = listOf(
-            Ghost(WorldBlock(world, 150, 64, 0), stone), Ghost(WorldBlock(nether, 1, 64, 0), stone), Ghost(WorldBlock(world, 3, 64, 0), stone),
-            Ghost(WorldBlock(world, -40, 64, 0), stone), Ghost(WorldBlock(world, 0, 70, 0), stone),
+            Ghost(WorldBlock(world, 150, 64, 0), stone),
+            Ghost(WorldBlock(nether, 1, 64, 0), stone),
+            Ghost(WorldBlock(world, 3, 64, 0), stone),
+            Ghost(WorldBlock(world, -40, 64, 0), stone),
+            Ghost(WorldBlock(world, 0, 70, 0), stone),
         )
         val shown = nearest(ghosts, world, 0.5, 64.0, 0.5, 4).map { Triple(it.at.world == world, it.at.x, it.at.y) }
         assertEquals(listOf(Triple(true, 3, 64), Triple(true, 0, 70), Triple(true, -40, 64), Triple(true, 150, 64)), shown)
@@ -329,19 +357,28 @@ class RollbackRulesTest {
     fun `the postings of a container the rollback took away are given back with it`() {
         val chest = Container(world, 1, 64, 1, 0)
         val player = PlayerInv(alice, 0)
-        fun refill(ordinal: Int, qty: Int, lead: Holder) =
-            Refill(chest, diamond, 5, null, qty, PostingRef(9, ordinal), lead)
+        fun refill(ordinal: Int, qty: Int, lead: Holder) = Refill(chest, diamond, 5, null, qty, PostingRef(9, ordinal), lead)
         val hopper = refill(0, 3, Container(world, 1, 63, 1, 0))
         val carried = refill(1, 2, player)
         val arrived = refill(2, -4, Container(world, 1, 65, 1, 0))
         val tally = Tally()
         val given = GivenBack()
-        for (r in listOf(hopper, carried, arrived)) tally.giveBack(r, null, removedHere = true, given) { error("no container to move into") }
+        for (r in listOf(
+            hopper,
+            carried,
+            arrived,
+        )) tally.giveBack(r, null, removedHere = true, given) { error("no container to move into") }
 
         assertEquals(listOf(PostingRef(9, 0), PostingRef(9, 1), PostingRef(9, 2)), given.postings)
         assertTrue(given.marker.contentEquals(diamond))
         assertEquals(0, tally.missed)
-        assertEquals(listOf(player to 2, arrived.lead to -4), tally.traces.map { it.lead to it.qty }, "a stop on the way is undone there, not followed")
+        assertEquals(
+            listOf(player to 2, arrived.lead to -4),
+            tally.traces.map {
+                it.lead to it.qty
+            },
+            "a stop on the way is undone there, not followed",
+        )
 
         val left = Tally()
         val none = GivenBack()
@@ -379,7 +416,12 @@ class RollbackRulesTest {
         assertTrue(pair(mapOf(left to chest(ChestType.SINGLE), right to chest(ChestType.SINGLE))).isEmpty())
         assertTrue(pair(mapOf(left to chest(ChestType.LEFT), right to chest(ChestType.RIGHT))).isEmpty())
         // A partner in a region this thread does not own is left to its own chunk's pass.
-        assertTrue(pairChests(listOf(left), { if (it == left) chest(ChestType.LEFT) else Blocks.AIR.defaultBlockState() }) { it == left }.isEmpty())
+        assertTrue(
+            pairChests(
+                listOf(left),
+                { if (it == left) chest(ChestType.LEFT) else Blocks.AIR.defaultBlockState() },
+            ) { it == left }.isEmpty(),
+        )
     }
 
     @Test

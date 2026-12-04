@@ -173,15 +173,6 @@
     <ID>MaxLineLength:PlacesTest.kt:PlacesTest$for</ID>
     <ID>MaxLineLength:PlacesTest.kt:PlacesTest$stub(Player::class.java, mapOf("hasPermission" to { args: Array&lt;out Any?&gt; -&gt; permitted &amp;&amp; args[0] == "pfauprotect.coordinates" }))</ID>
     <ID>MaxLineLength:RedstoneTest.kt:RedstoneTest.Companion$server.set(null, stub(Server::class.java, mapOf("getTag" to { args: Array&lt;out Any?&gt; -&gt; blockTag(args[0] as String, args[1] as NamespacedKey) })))</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$Ghost(WorldBlock(world, 150, 64, 0), stone)</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$assertEquals("minecraft:comparator[facing=west,mode=subtract,powered=false]", quiet("minecraft:comparator[facing=west,mode=subtract,powered=true]"))</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$assertEquals("minecraft:oak_leaves[distance=1,persistent=false,waterlogged=false]", quiet("minecraft:oak_leaves[distance=7,persistent=false,waterlogged=false]"))</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$assertEquals("minecraft:redstone_wire[east=side,north=none,power=0,south=side,west=none]", quiet("minecraft:redstone_wire[east=side,north=none,power=15,south=side,west=none]"))</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$assertEquals(listOf(player to 2, arrived.lead to -4), tally.traces.map { it.lead to it.qty }, "a stop on the way is undone there, not followed")</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$assertTrue(pairChests(listOf(left), { if (it == left) chest(ChestType.LEFT) else Blocks.AIR.defaultBlockState() }) { it == left }.isEmpty())</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$for (r in listOf(hopper, carried, arrived)) tally.giveBack(r, null, removedHere = true, given) { error("no container to move into") }</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$val chain = listOf(step("minecraft:fire[age=13]", "minecraft:lava[level=8]"), step("minecraft:oak_planks", "minecraft:fire[age=13]"))</ID>
-    <ID>MaxLineLength:RollbackRulesTest.kt:RollbackRulesTest$val dug = difference().apply { add(1, 64, 2, Standing(Blocks.STONE.defaultBlockState(), null, null), Standing(Blocks.AIR.defaultBlockState(), null, null)) }</ID>
     <ID>MaxLineLength:RollbackTest.kt:RollbackTest$assertTrue((reading as? Refused)?.reason?.contains("could not be read") == true, "at x=$x: ${(reading as? Refused)?.reason ?: "planned"}")</ID>
     <ID>MaxLineLength:RollbackTest.kt:RollbackTest$log.submit(listOf(BlockChange(1, 64, 3, "minecraft:fire[age=0,east=false,north=false,south=false,up=false,west=false]", AIR, Cause.BLK_FADE, T0 + 50)))</ID>
     <ID>MaxLineLength:RollbackTest.kt:RollbackTest$log.submit(listOf(EntityChange(2, 64, 2, EntityKind.PLAYER_DIED, Cause.PLAYER_KILLED, "minecraft:player", victim, T0 + 1, actor = alice)))</ID>
