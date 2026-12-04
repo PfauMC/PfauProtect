@@ -68,6 +68,7 @@ import io.pfaumc.pfauprotect.command.placeText
 import io.pfaumc.pfauprotect.command.readChat
 import io.pfaumc.pfauprotect.command.readsInDialog
 import io.pfaumc.pfauprotect.command.showPage
+import io.pfaumc.pfauprotect.command.showXray
 import io.pfaumc.pfauprotect.command.targetOr
 import io.pfaumc.pfauprotect.importer.CoreProtectImport
 import io.pfaumc.pfauprotect.importer.coreProtectMeta
@@ -171,6 +172,13 @@ private val HELP = listOf(
         "что было здесь или вокруг; с user: — везде",
     ),
     Help(LOOKUP_PERMISSION, "/pp near [radius]", "/pp near ", "what happened around you", "что было вокруг тебя"),
+    Help(
+        LOOKUP_PERMISSION,
+        "/pp xray [time:] [include:<ore>]",
+        "/pp xray ",
+        "who found an ore suspiciously often, by veins per 1000 rock",
+        "кто находит руду подозрительно часто: жилы на 1000 породы",
+    ),
     Help(INSPECT_PERMISSION, "/pp i", "/pp i", "inspector: click a block or an entity", "инспектор: клик по блоку или сущности"),
     Help(ROLLBACK_PERMISSION, "/pp rb time: [radius:] [user:]", "/pp rb ", "preview a rollback", "предпросмотр отката"),
     Help(ROLLBACK_PERMISSION, "/pp apply · /pp cancel", "/pp apply", "run or drop the preview", "выполнить или сбросить предпросмотр"),
@@ -740,6 +748,14 @@ class PfauProtectPlugin : JavaPlugin() {
                             .executes { chat(it.source, it.getArgument("query", LookupQuery::class.java)) },
                     ),
             )
+            root.then(
+                gated("xray", LOOKUP_PERMISSION)
+                    .executes { xray(it.source, LookupQuery()) }
+                    .then(
+                        Commands.argument("query", LookupArgument())
+                            .executes { xray(it.source, it.getArgument("query", LookupQuery::class.java)) },
+                    ),
+            )
             root.then(gated("status", STATUS_PERMISSION).executes { status(it.source) })
             // The console's alone: it names a file on the server's disk and runs for hours.
             root.then(
@@ -1218,6 +1234,18 @@ class PfauProtectPlugin : JavaPlugin() {
         val event = PfauProtectPreLogEvent(world, change.x, change.y, change.z, change.cause.name, change.actor, !server.isPrimaryThread)
         server.pluginManager.callEvent(event)
         return !event.isCancelled
+    }
+
+    // Of the world the command runs in, as `r:global` is: diamonds and ancient debris are dug through other rock.
+    private fun xray(source: CommandSourceStack, query: LookupQuery): Int = withRunning(source) { running, sender ->
+        val asked = query.askedBy(sender)
+        // A token in at: (the page buttons carry one) names the world.
+        val target = asked.targetOr(lookupTargetAt(source.location))
+        offThread(sender, "the xray summary failed", "The lookup failed; the server log has the details.") {
+            val log = running.blocks.get(target.world) ?: return@offThread sender.say("This world's block log is not open.")
+            val users = running.lookups.resolveAll(sender, asked.users) ?: return@offThread
+            showXray(sender, log, target, asked, users)
+        }
     }
 
     private fun chat(source: CommandSourceStack, query: LookupQuery): Int = withRunning(source) { running, sender ->

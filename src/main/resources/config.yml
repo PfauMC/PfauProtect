@@ -34,6 +34,19 @@ lookup:
   # each player fits the window to theirs with /pp view rows N. The inspector always shows 10.
   rows: 20
 
+xray:
+  # /pp xray ranks the players who mined an ore by the veins they found per 1000 blocks of rock they dug.
+  # Each group is one name and the blocks it stands for; the first is ranked by unless include: names another.
+  ores:
+    diamond: [diamond_ore, deepslate_diamond_ore]
+    ancient_debris: [ancient_debris]
+    emerald: [emerald_ore, deepslate_emerald_ore]
+    gold: [gold_ore, deepslate_gold_ore]
+  # What a miner digs through to find them.
+  rock: [stone, deepslate, tuff, granite, diorite, andesite, netherrack, basalt, blackstone]
+  # A player who dug less rock than this is listed below the rest: a vein or two says nothing yet.
+  min-rock: 200
+
 rollback:
   # The most positions one rollback puts back; a larger one is refused and has to be cut by radius or time.
   max-positions: 131072

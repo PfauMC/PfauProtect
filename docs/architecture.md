@@ -50,7 +50,8 @@ cause, so a widened base needs no rebuild.
 
 **Block plane (`BlockStore.kt`, `BlockLogs`).** One RocksDB per world (`blocks/<uuid>`), opened and closed on
 world load and unload, with column families rows, meta, by_actor (every row that names an actor, keyed by the
-actor), entities and by_chunk. Block-state ids and block-entity payloads are interned in the shared ledger, and referenced
+actor), entities, by_chunk and by_broken (`BrokenBlocks.kt`: every block a player broke, keyed by the state it was,
+the player's number as the value; schema 6, built from the rows on the first open of an older base). Block-state ids and block-entity payloads are interned in the shared ledger, and referenced
 data is written first so a block row never points at nothing.
 
 **Write path.**
@@ -76,7 +77,7 @@ never rewritten after the fact.
 `/pp verify` and `/pp reconcile` run them on demand.
 
 **Commands.** `/pfauprotect` (alias `/pp`) is registered through Brigadier (`LifecycleEvents.COMMANDS`), with
-subcommands `lookup|l`, `near|n`, `inspect|i`, `reconcile|r`, `verify|v [recent]`, `rollback|rb`, `apply`,
+subcommands `lookup|l`, `near|n`, `xray`, `inspect|i`, `reconcile|r`, `verify|v [recent]`, `rollback|rb`, `apply`,
 `cancel`, `chat`, `status`, `import` (console only, see below), `debug [on|off]` (`Debug.kt`: what the reads walked and kept, into the server log), `purge <age> [confirm]`, `tp <x y z> [world]` (what a line's ⌖ runs), `view
 [chat|dialog]` and `help` (also the bare `/pp`). Permissions are declared in `build.gradle.kts` `bukkit {}`.
 A page of `lookup`, `near` or `chat` goes through `showPage` (`Lookup.kt`): a Paper dialog with the arrows as
@@ -174,7 +175,12 @@ waits while the live writers hold a tenth of their backlog limit and stops below
 
 - `/pp lookup` reads by position, or with `player:<name>` by a player's own holders (inventory, equipment,
   cursor, ender chest, crafting grid). `user:` is something else: a filter on the actor of positional rows;
-  with `radius:global` it reads every position the player touched, through `by_actor`. `time:` takes a span
+  with `radius:global` it reads every position the player touched, through `by_actor`. `radius:global` with only
+  breaks asked for (`action:-block`) and blocks named one by one in `include:` needs no `user:`: it reads `by_broken`
+  by those blocks' states (`brokenStates`, `Reach`), `user:` then only narrowing it, and pages go as deep as
+  `BROKEN_DEPTH` rather than `GLOBAL_WALK`. `/pp xray` (`Xray.kt`) reads the same index keys alone for the ore groups
+  and rock of `xray` in `config.yml`, per player: rock broken, ore positions, and veins (positions touching by a face,
+  edge or corner), ranked by veins per 1000 rock. `time:` takes a span
   (`2h-1h`) whose ends are durations or moments (`14:00`, `03.11`, `03.11_14:00`, in the system zone; a date
   alone is its whole day). Moments are kept as epoch millis (`fromMillis`/`untilMillis`) so the page buttons
   keep the same window while `asOf` moves. `page:` pages through the answer, `at:x,y,z` pins the place (the page buttons add it). Runs of

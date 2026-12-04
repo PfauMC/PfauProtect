@@ -709,7 +709,6 @@
     <ID>MaxLineLength:Lookup.kt:Lookups$it.timestamp &gt;= row.timestamp &amp;&amp; (it.stateAfter == row.stateBefore || stateOf(ledger, it.stateAfter) == quiet(stateOf(ledger, row.stateBefore)))</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$ledger.actorPage(user, fromTs, toTs, itemDepth, { at -&gt; (at.spot ?: at.holder.block).let { it?.world == world &amp;&amp; inBox(it) } &amp;&amp; keeps.keeps(at) }, HOLDER_STEPS)</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$opens(thing.build().hoverEvent(HoverEvent.showText(hover.build())), row.payloadBefore, row.payloadAfter, change.sign == "-", rows)</ID>
-    <ID>MaxLineLength:Lookup.kt:Lookups$own.maxOfOrNull { read -&gt; stoppedAt(read.blocks.map { it.timestamp } + read.entities.map { it.timestamp }, read.blocks.size + read.entities.size &gt; depth || !read.complete) } ?: Long.MIN_VALUE</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$private</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$return</ID>
     <ID>MaxLineLength:Lookup.kt:Lookups$return query.copy(causes = named.flatMap { it.reads }.toSet(), kinds = named.flatMap { it.kinds }.toSet(), actions = groups, steal = false)</ID>

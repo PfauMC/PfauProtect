@@ -86,26 +86,32 @@ data class Window<T>(val rows: List<T>, val unreadable: Int, val complete: Boole
 
 data class ActorTouches(val positions: Set<List<Int>>, val complete: Boolean)
 
-data class ActorRows(val blocks: List<BlockRow>, val entities: List<EntityRow>, val complete: Boolean, val unreadable: Int = 0)
+// `cut`: the read stopped at the rows it wanted, so older ones may be left behind it.
+data class ActorRows(
+    val blocks: List<BlockRow>,
+    val entities: List<EntityRow>,
+    val complete: Boolean,
+    val unreadable: Int = 0,
+    val cut: Boolean = false,
+)
 
 // Raised by a change to the key layout or to the set of column families. The record version in the
 // value covers neither: without the bump an older database opens and every key is parsed as something it
 // never was. A version 1 base gets its by-actor index built from its rows on first open; a version 2 base
 // simply has no entity rows yet. Anything before 4 gets its chunk-time index built the same way, and
-// anything before 5 gets its deaths filed under their victims.
-private const val BLOCK_SCHEMA_VERSION = 5L
+// anything before 5 gets its deaths filed under their victims, and anything before 6 its breaks under the block.
+private const val BLOCK_SCHEMA_VERSION = 6L
+private const val WITHOUT_BROKEN = 5L
 private const val WITHOUT_VICTIMS = 4L
 private const val INDEXED_FROM = 1L
-private const val WITHOUT_ENTITIES = 2L
-private const val WITHOUT_CHUNK_TIME = 3L
 
 // The tag of a chunk-time entry: which family its row is in.
 private const val BLOCK_PLANE = 0
 private const val ENTITY_PLANE = 1
 
-// The actor's registry number in front of an actor index key.
-private const val ACTOR_NO_SIZE = 4
-private const val ACTOR_KEY_SIZE = ACTOR_NO_SIZE + BlockCodec.KEY_SIZE
+// The registry number in front of an index key: a player's in `by_actor`, a block state's in `by_broken`.
+internal const val ACTOR_NO_SIZE = 4
+internal const val ACTOR_KEY_SIZE = ACTOR_NO_SIZE + BlockCodec.KEY_SIZE
 
 // The largest box read position by position, radius 2 and below: each position holds a walk open in each plane
 // for the whole read, and a quiet box pays a seek for every empty one.
@@ -116,6 +122,7 @@ private val BLOCK_META_CF = "meta".toByteArray()
 private val BY_ACTOR_CF = "by_actor".toByteArray()
 private val ENTITIES_CF = "entities".toByteArray()
 private val BY_CHUNK_CF = "by_chunk".toByteArray()
+private val BY_BROKEN_CF = "by_broken".toByteArray()
 
 private val META_SCHEMA_KEY = "schema".toByteArray()
 private val META_EVENT_ID = "event_id".toByteArray()
@@ -178,6 +185,9 @@ class BlockLog(
     // What became of the entities of this world, keyed as the block rows are.
     private val entitiesCf: ColumnFamilyHandle
 
+    // Every block a player broke, again, under the state it was.
+    val broken: BrokenBlocks
+
     private val queue = LinkedBlockingQueue<List<WorldChange>>()
     private val progress = WriterProgress("block", "changes", queue, BLOCK_BACKLOG_LIMIT) { it.size }
 
@@ -211,7 +221,7 @@ class BlockLog(
         // Read before the open, as the ledger's is, so a base refused for its schema is left as it was found.
         val stored = cleaningUpOnFailure({ closeOptions() }) {
             storedSchema(path, BLOCK_META_CF, META_SCHEMA_KEY)?.also {
-                require(it in setOf(BLOCK_SCHEMA_VERSION, INDEXED_FROM, WITHOUT_ENTITIES, WITHOUT_CHUNK_TIME, WITHOUT_VICTIMS)) {
+                require(it in INDEXED_FROM..BLOCK_SCHEMA_VERSION) {
                     "block database schema $it cannot be read by this build (schema $BLOCK_SCHEMA_VERSION)"
                 }
             }
@@ -223,6 +233,7 @@ class BlockLog(
             BY_ACTOR_CF to byActorOptions,
             ENTITIES_CF to rowsOptions,
             BY_CHUNK_CF to byActorOptions,
+            BY_BROKEN_CF to byActorOptions,
         ).map { (name, options) -> ColumnFamilyDescriptor(name, options) }
         // Each world load that retries a failed open would otherwise strand another set of natives.
         db = cleaningUpOnFailure({ closeOptions() }) { RocksDB.open(dbOptions, path, descriptors, cfHandles) }
@@ -231,13 +242,14 @@ class BlockLog(
         byActorCf = cfHandles[3]
         entitiesCf = cfHandles[4]
         byChunkCf = cfHandles[5]
+        // The last family of the list.
+        broken = BrokenBlocks(db, cfHandles.last(), rowsCf, shared.registries, dbLock) { !closed }
 
         cleaningUpOnFailure({ closeNatives() }) {
             if (stored == INDEXED_FROM) indexActors()
-            if (stored != null && stored != BLOCK_SCHEMA_VERSION) {
-                indexVictims()
-                if (stored != WITHOUT_VICTIMS) indexChunks(dir)
-            }
+            if (stored != null && stored <= WITHOUT_VICTIMS) indexVictims()
+            if (stored != null && stored < WITHOUT_VICTIMS) indexChunks(dir)
+            if (stored != null && stored <= WITHOUT_BROKEN) broken.rebuild(dir, writeOptions)
             if (stored != BLOCK_SCHEMA_VERSION) db.put(metaCf, META_SCHEMA_KEY, longBytes(BLOCK_SCHEMA_VERSION))
             nextEventId = db.readCounter(metaCf, META_EVENT_ID)
             lastTs = db.readCounter(metaCf, META_LAST_TS)
@@ -247,39 +259,36 @@ class BlockLog(
     // Once, on the first open of a base written before the index existed, and before the schema says it
     // has one: a crash halfway through leaves the old stamp, and the next open starts again, writing the
     // same keys over themselves.
-    private fun indexActors() {
-        ChunkedBatch(db, writeOptions).use { batch ->
-            db.forEachRow(rowsCf) { key, value ->
-                val actor = BlockCodec.actorNumberOf(value)
-                if (actor != null && key.size == BlockCodec.KEY_SIZE) batch.put(byActorCf, actorKey(actor, key), NOTHING)
-            }
-            batch.flush()
+    private fun indexActors() = rebuilding { batch ->
+        db.forEachRow(rowsCf) { key, value ->
+            val actor = BlockCodec.actorNumberOf(value)
+            if (actor != null && key.size == BlockCodec.KEY_SIZE) batch.put(byActorCf, actorKey(actor, key), NOTHING)
         }
     }
 
     // As indexActors, for the victims of deaths and popped totems written before they were indexed.
-    private fun indexVictims() {
-        ChunkedBatch(db, writeOptions).use { batch ->
-            db.forEachRow(entitiesCf) { key, value ->
-                if (key.size != BlockCodec.KEY_SIZE) return@forEachRow
-                val row = entityRow(key, value) ?: return@forEachRow
-                if (diedOrPopped(row.kind) && row.uuid != row.actor) {
-                    batch.put(byActorCf, actorKey(shared.registries.id(RegistryNamespace.PLAYER, row.uuid), key), NOTHING)
-                }
+    private fun indexVictims() = rebuilding { batch ->
+        db.forEachRow(entitiesCf) { key, value ->
+            if (key.size != BlockCodec.KEY_SIZE) return@forEachRow
+            val row = entityRow(key, value) ?: return@forEachRow
+            if (diedOrPopped(row.kind) && row.uuid != row.actor) {
+                batch.put(byActorCf, actorKey(shared.registries.id(RegistryNamespace.PLAYER, row.uuid), key), NOTHING)
             }
-            batch.flush()
         }
     }
 
     // As indexActors, for the chunk-time index; a base with no entity rows yet walks an empty family.
-    private fun indexChunks(dir: Path) {
+    private fun indexChunks(dir: Path) = rebuilding { batch ->
         LOGGER.info("building the chunk-time index of ${dir.fileName}; this runs once")
-        ChunkedBatch(db, writeOptions).use { batch ->
-            for ((cf, plane) in listOf(rowsCf to BLOCK_PLANE, entitiesCf to ENTITY_PLANE)) {
-                db.forEachRow(cf) { key, _ -> if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, plane), NOTHING) }
-            }
-            batch.flush()
+        for ((cf, plane) in listOf(rowsCf to BLOCK_PLANE, entitiesCf to ENTITY_PLANE)) {
+            db.forEachRow(cf) { key, _ -> if (key.size == BlockCodec.KEY_SIZE) batch.put(byChunkCf, chunkKey(key, plane), NOTHING) }
         }
+    }
+
+    // One index built over the whole base, in batches of a bounded size.
+    private inline fun rebuilding(fill: (ChunkedBatch) -> Unit) = ChunkedBatch(db, writeOptions).use { batch ->
+        fill(batch)
+        batch.flush()
     }
 
     /**
@@ -328,6 +337,7 @@ class BlockLog(
                     val row = rowKeyOf(key)
                     if (db.get(rowsCf, row) == null && db.get(entitiesCf, row) == null) batch.delete(byActorCf, key)
                 }
+                broken.prune(batch, cutoff) { db.get(rowsCf, it) == null }
                 batch.flush()
             }
         }
@@ -854,6 +864,7 @@ class BlockLog(
         batch.put(rowsCf, key, BlockCodec.value(row, shared.registries))
         // In the same batch as the row, so the index never names a row that is not there or misses one.
         indexActor(batch, change.actor, key)
+        broken.file(row, key, batch::put)
         batch.put(byChunkCf, chunkKey(key, BLOCK_PLANE), NOTHING)
     }
 
@@ -937,16 +948,16 @@ class BlockLogs(
     private fun dirOf(world: UUID): Path = root.resolve(world.toString())
 }
 
-private fun actorPrefix(actor: Int): ByteArray = ByteWriter(ACTOR_NO_SIZE).intBE(actor).toByteArray()
+internal fun actorPrefix(actor: Int): ByteArray = ByteWriter(ACTOR_NO_SIZE).intBE(actor).toByteArray()
 
 // The actor's number, then the row key turned round: time, event and ordinal, then the position.
-private fun actorKey(actor: Int, rowKey: ByteArray): ByteArray = ByteWriter(ACTOR_KEY_SIZE)
+internal fun actorKey(actor: Int, rowKey: ByteArray): ByteArray = ByteWriter(ACTOR_KEY_SIZE)
     .bytes(actorPrefix(actor))
     .bytes(rowKey.copyOfRange(Zcode.SIZE, BlockCodec.KEY_SIZE))
     .bytes(rowKey.copyOf(Zcode.SIZE))
     .toByteArray()
 
-private fun rowKeyOf(actorKey: ByteArray): ByteArray =
+internal fun rowKeyOf(actorKey: ByteArray): ByteArray =
     actorKey.copyOfRange(ACTOR_KEY_SIZE - Zcode.SIZE, ACTOR_KEY_SIZE) + actorKey.copyOfRange(ACTOR_NO_SIZE, ACTOR_KEY_SIZE - Zcode.SIZE)
 
 private fun chunkKey(key: ByteArray, plane: Int) = ChunkTime.key(NOTHING, plane, key, 0)

@@ -403,7 +403,7 @@ private val DURATION = Regex("(\\d+)(mo|[ymwdhs])")
 
 // How far a world-wide lookup of a player walks their index, past the rows a filter dropped, before it
 // answers with what it found and says the read stopped.
-private const val GLOBAL_WALK = 4096
+internal const val GLOBAL_WALK = 4096
 
 // How many rows of one holder a lookup steps over looking for the ones its filter keeps, before it answers with
 // what it has and says the read stopped. A player's lookup reads a handful of holders, a box has BOX_STEPS.
@@ -928,7 +928,7 @@ private fun playerOf(holder: Holder): UUID? = (holder as? PlayerHolder)?.uuid
 internal fun namesUser(entry: LedgerEntry, users: Set<UUID>): Boolean =
     playerOf(entry.holder) in users || playerOf(entry.counterparty) in users || entry.actor in users
 
-private fun normalizeItem(name: String): String =
+internal fun normalizeItem(name: String): String =
     if (name.contains(':')) name.lowercase() else "$VANILLA_NAMESPACE:${name.lowercase()}"
 
 internal fun itemKey(ledger: RocksItemLog, itemFormId: Long): String? {
@@ -1716,9 +1716,10 @@ class Lookups(
         if (query.players.isNotEmpty()) return findPlayers(query)
         if (!query.global) return deepened(target, query)
         val users = idsOf(query.users)
-        if (users.isEmpty()) refuse("A world-wide lookup needs a player, user:<name>, or a radius.")
+        val broken = brokenStates(ledger.registries, query)
+        if (users.isEmpty() && broken == null) refuse(WORLD_WIDE)
         if (blocks.get(target.world) == null) refuse("This world's block log is not open.")
-        return byUsers(listOf(target.world), query, users)
+        return byUsers(listOf(target.world), query, users, Reach(broken = broken))
     }
 
     /**
@@ -1783,7 +1784,7 @@ class Lookups(
         val byIndex = users.isNotEmpty() && query.radius != null && note == null
         if (ranOut && short && byIndex) {
             Debug.log { "  the box walk ran out; reading ${query.users} by their own index, cut to the box" }
-            val own = byUsers(listOf(target.world), query, users, target.box(query.radius), where)
+            val own = byUsers(listOf(target.world), query, users, Reach(box = target.box(query.radius)), where)
             return besideIndex(own, lines, where)
         }
         val complete = page.complete && planesComplete && !ranOut
@@ -1843,9 +1844,10 @@ class Lookups(
      */
     internal fun findAllWorlds(query: LookupQuery): Found {
         val users = idsOf(query.users)
-        if (users.isEmpty()) refuse("A world-wide lookup needs a player, user:<name>, or a radius.")
+        val broken = brokenStates(ledger.registries, query)
+        if (users.isEmpty() && broken == null) refuse(WORLD_WIDE)
         // A world closed between the list and its read is a world not read, which a whole answer cannot claim.
-        return byUsers(blocks.worlds.toList(), query, users)
+        return byUsers(blocks.worlds.toList(), query, users, Reach(broken = broken))
     }
 
     /**
@@ -1859,14 +1861,13 @@ class Lookups(
         worlds: List<UUID>,
         query: LookupQuery,
         users: Set<UUID>,
-        box: Box? = null,
-        heading: Component = Ui.text(tr("everything by ${query.users.joinToString(", ")}", "всё от ${query.users.joinToString(", ")}")),
+        reach: Reach = Reach(),
+        heading: Component = headingOf(query),
     ): Found {
-        // One row past the page, which is how the answer knows there is a next one. A count in a box counts as far
-        // as the box walk it stands in for did.
-        var depth = minOf(if (box != null && query.count) query.fetch else query.wanted + 1, GLOBAL_WALK)
+        val cap = reach.cap
+        var depth = reach.firstDepth(query)
         while (true) {
-            val found = worlds.mapNotNull { findEverywhere(it, query, users, depth, box) }
+            val found = worlds.mapNotNull { findEverywhere(it, query, users, depth, reach) }
             val all = found.flatMap { it.lines }.distinctBy { line -> (line.source as? LedgerEntry)?.ref ?: line }
             val read = found.isNotEmpty() && found.size == worlds.size && found.all { it.complete }
             val horizon = found.maxOfOrNull { it.horizon } ?: Long.MIN_VALUE
@@ -1877,8 +1878,8 @@ class Lookups(
             // A count is of what the read saw; at the walk's end the lines are left uncut, and the answer says it is
             // not whole.
             // An index walk that ran out of its steps runs out at the same row deeper down.
-            if (query.count || depth >= GLOBAL_WALK || found.any { it.walkedOut }) return Found(all, false, heading)
-            depth = minOf(depth * 4, GLOBAL_WALK)
+            if (query.count || depth >= cap || found.any { it.walkedOut }) return Found(all, false, heading)
+            depth = minOf(depth * 4, cap)
         }
     }
 
@@ -1890,8 +1891,9 @@ class Lookups(
      * in the answer of each world. [Found.horizon] is the newest row at which one of the reads stopped short.
      * With a [box], only what happened inside it, and an item row with no place is in no box.
      */
-    private fun findEverywhere(world: UUID, query: LookupQuery, users: Set<UUID>, depth: Int, box: Box? = null): Found? {
+    private fun findEverywhere(world: UUID, query: LookupQuery, users: Set<UUID>, depth: Int, reach: Reach): Found? {
         val log = blocks.get(world) ?: return null
+        val box = reach.box
         val fromTs = query.fromTs()
         val toTs = query.toTs()
         val keeps = rowFilter(query)
@@ -1899,7 +1901,11 @@ class Lookups(
         // One past the depth, which tells a read that stopped short from one that came to exactly that many rows.
         // Stepping over the rows outside a box costs a key each, and a player busy elsewhere has many of them.
         val walk = if (box == null) GLOBAL_WALK else BOX_STEPS
-        val own = users.map { log.byActor(it, fromTs, toTs, depth + 1, walk, keeps::keeps, box, keeps::keeps) }
+        // Breaks of named blocks are read by the block, the players told apart in its index: a miner's own index is
+        // mostly stone. Their item rows are left unread, as no break is one.
+        val own = reach.broken?.let { states -> listOf(log.broken.rows(states, users, fromTs..toTs, depth + 1, keeps::keeps)) }
+            ?: users.map { log.byActor(it, fromTs, toTs, depth + 1, walk, keeps::keeps, box, keeps::keeps) }
+        val traders = if (reach.broken != null) emptySet() else users
         // What they put in or took out names them on their own slots; what fell out of a container they broke
         // names them only as its actor, on the container, so the places of their rows are read too.
         // Drops, pickups and eating have no position at all, so they are kept when they left a player's own
@@ -1907,18 +1913,21 @@ class Lookups(
         fun own(holder: Holder) = (holder as? PlayerHolder)?.uuid ?: (holder as? EntitySlot)?.uuid?.takeIf { it in users }
         // The item reads go deeper with the block read, or a long folded run of item rows would hold the cut still.
         val itemDepth = maxOf(query.fetch, depth)
-        val slots = users.flatMap { ownHolders(it) }.map { holder ->
+        val slots = traders.flatMap { ownHolders(it) }.map { holder ->
             holderRows(listOf(holder), fromTs, toTs, query, itemDepth) { inBox(it.spot ?: it.counterparty.block) }
         }
         // A throw straight out of somebody's container touches none of their slots and names them only as its actor.
         // This world's only, as the read goes: another world's throws would use the read up.
-        val thrown = users.map { user ->
+        val thrown = traders.map { user ->
             ledger.actorPage(user, fromTs, toTs, itemDepth, { at -> (at.spot ?: at.holder.block).let { it?.world == world && inBox(it) } && keeps.keeps(at) }, HOLDER_STEPS)
         }
         // A read that stopped short having kept nothing says nothing of where it stopped; its `complete` tells that.
         fun stoppedAt(times: List<Long>, short: Boolean) = if (short) times.minOrNull() ?: Long.MIN_VALUE else Long.MIN_VALUE
         val horizon = maxOf(
-            own.maxOfOrNull { read -> stoppedAt(read.blocks.map { it.timestamp } + read.entities.map { it.timestamp }, read.blocks.size + read.entities.size > depth || !read.complete) } ?: Long.MIN_VALUE,
+            own.maxOfOrNull { read ->
+                val short = read.cut || read.blocks.size + read.entities.size > depth || !read.complete
+                stoppedAt(read.blocks.map { it.timestamp } + read.entities.map { it.timestamp }, short)
+            } ?: Long.MIN_VALUE,
             (slots + thrown).maxOfOrNull { page -> stoppedAt(page.entries.map { it.timestamp }, !page.complete) } ?: Long.MIN_VALUE,
         )
         // Uncut here: a count and an answer at the walk's end show every row read, and byUsers cuts the page.
@@ -1942,7 +1951,7 @@ class Lookups(
         }
         // A block put down drops nothing, so only the places they changed otherwise are read for what fell out.
         val broken = placesOf(rows, { Triple(it.x, it.y, it.z) }, { it.timestamp }) { it.cause != Cause.BLK_PLAYER_PLACE }
-        val dropped = broken.flatMap { (at, ts) ->
+        val dropped = broken.takeUnless { reach.broken != null && query.count }.orEmpty().flatMap { (at, ts) ->
             holdersAt(world, at.first, at.second, at.third).flatMap { ledger.holderPage(it, ts, toTs, reverse = true, limit = LATER_READ).entries }
         }
         // The item rows are cut to the depth as well, and where that cut falls is one more place a read stopped.
@@ -1953,7 +1962,7 @@ class Lookups(
         val complete = own.all { it.complete } && slots.all { it.complete } && thrown.all { it.complete } && undoesComplete
         return Found(
             lines, complete, Ui.text(""), horizon = maxOf(horizon, stoppedAt(items.map { it.timestamp }, items.size < kept.size)),
-            walkedOut = box != null && own.any { !it.complete },
+            walkedOut = (box != null || reach.broken != null) && own.any { !it.complete },
         )
     }
 

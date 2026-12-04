@@ -332,6 +332,26 @@ class LookupReadTest : BothPlanes() {
         assertTrue(lines.none { it.contains("Bob") || it.contains("minecraft:stone → minecraft:air") }, "$lines")
     }
 
+    // Mining by sight is suspected before anyone is: the breaks of an ore are read by the ore, with no player named,
+    // and as deep as they go. A miner's own index is mostly stone, and its walk stopped at 4096 entries.
+    @Test
+    fun `breaks of an ore are found world-wide with no player named, however deep`() {
+        val players = mapOf("Alice" to alice, "Bob" to bob)
+        log.submit(listOf(BlockChange(0, 11, 0, "minecraft:diamond_ore", AIR, Cause.BLK_PLAYER_BREAK, T0, actor = bob)))
+        repeat(5000) { log.submit(listOf(BlockChange(it, 12, 5, STONE, AIR, Cause.BLK_PLAYER_BREAK, T0 + 1000 + it, actor = bob))) }
+        repeat(4200) {
+            val change = BlockChange(it, 11, 9, "minecraft:diamond_ore", AIR, Cause.BLK_PLAYER_BREAK, T0 + 100_000 + it, actor = alice)
+            log.submit(listOf(change))
+        }
+        log.drain()
+
+        val count = said(parseLookupQuery("r:global a:-block i:diamond_ore #count"), players = players)
+        assertTrue(count.any { "4201" in it }, "$count")
+        val bobs = said(parseLookupQuery("r:global u:Bob a:-block i:diamond_ore"), players = players)
+        assertTrue(bobs.any { "diamond_ore" in it && "Bob" in it }, "$bobs")
+        assertTrue(said(parseLookupQuery("r:global a:-block")).any { "needs user:" in it })
+    }
+
     // The index was once walked oldest first and cut at a few thousand places, so a busy player's first page
     // showed what they did months ago. The read is newest first and stops at the page.
     @Test

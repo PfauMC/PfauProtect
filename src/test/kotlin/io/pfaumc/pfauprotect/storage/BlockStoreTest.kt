@@ -345,13 +345,13 @@ class BlockStoreTest : BothPlanes() {
         }
     }
 
-    private val everyBlockFamily = listOf("by_actor", "by_chunk", "default", "entities", "meta", "rows")
+    private val everyBlockFamily = listOf("by_actor", "by_broken", "by_chunk", "default", "entities", "meta", "rows")
 
     // Fails when the families change: bump the schema version, don't just edit the list.
     @Test
     fun `a fresh base is stamped with the version that matches its families`() {
         whileClosed { base ->
-            assertEquals(5L, storedSchemaOf(base))
+            assertEquals(6L, storedSchemaOf(base))
             assertEquals(everyBlockFamily, familiesOf(base).sorted())
         }
     }
@@ -415,6 +415,42 @@ class BlockStoreTest : BothPlanes() {
         assertEquals(listOf(T0), found.blocks.map { it.timestamp })
         assertEquals(listOf(T0 + 1), found.entities.map { it.timestamp })
         whileClosed { base -> assertEquals(current, storedSchemaOf(base)) }
+    }
+
+    private fun brokenOf(block: String): List<Triple<UUID?, Int, Int>> {
+        val states = listOfNotNull(shared.registries.lookupKey(RegistryNamespace.BLOCK_STATE, block))
+        val found = ArrayList<Triple<UUID?, Int, Int>>()
+        assertTrue(log.broken.each(states, 0..Long.MAX_VALUE, Steps(1000)) { _, player, x, _, z -> found += Triple(player, x, z) })
+        return found
+    }
+
+    // Breaks from before `by_broken` are where a suspicion of mining by sight starts: the first open files them, and
+    // only a player's breaks, not what fell or was placed.
+    @Test
+    fun `a base from before the index of breaks is indexed on its first open`() {
+        log.submit(listOf(BlockChange(1, 12, 1, "minecraft:diamond_ore", AIR, Cause.BLK_PLAYER_BREAK, T0, actor = alice)))
+        log.submit(listOf(BlockChange(2, 12, 2, "minecraft:diamond_ore", AIR, Cause.BLK_TNT, T0 + 1, actor = bob)))
+        log.submit(listOf(placed(3, 12, 3, before = AIR, after = "minecraft:diamond_ore", ts = T0 + 2)))
+        log.drain()
+        whileClosed { base ->
+            rawEdit(base) { raw, family -> raw.dropColumnFamily(family("by_broken")) }
+            stampSchema(base, 5L)
+        }
+
+        assertEquals(listOf(Triple<UUID?, Int, Int>(alice, 1, 1)), brokenOf("minecraft:diamond_ore"))
+        whileClosed { base -> assertEquals(6L, storedSchemaOf(base)) }
+    }
+
+    @Test
+    fun `a purge takes the index entries of the breaks it deletes`() {
+        log.submit(listOf(BlockChange(1, 12, 1, "minecraft:diamond_ore", AIR, Cause.BLK_PLAYER_BREAK, T0, actor = alice)))
+        log.submit(listOf(placed(1, 12, 1, before = AIR, after = "minecraft:diamond_ore", ts = T0 + 1000)))
+        log.submit(listOf(BlockChange(1, 12, 1, "minecraft:diamond_ore", AIR, Cause.BLK_PLAYER_BREAK, T0 + 2000, actor = bob)))
+        log.drain()
+
+        log.purgeBefore(T0 + 1500, dryRun = false)
+
+        assertEquals(listOf(Triple<UUID?, Int, Int>(bob, 1, 1)), brokenOf("minecraft:diamond_ore"))
     }
 
     // Every reopen flushes what was written since to a file of its own, enough of them for the rows to be
